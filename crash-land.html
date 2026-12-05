@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crash Land: Alien Simulator — Official Visitor Bureau</title>
+<meta name="description" content="The true and totally unclassified history of Crash Land Island. Play alien mini games, then download Crash Land: Alien Simulator for iOS and Android.">
+<meta name="theme-color" content="#020407">
+<link rel="icon" href="images/crashland-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<script>
+function ph(img){
+  var d=document.createElement('div');
+  d.className='ph '+(img.dataset.ph||'');
+  d.innerHTML='<span>'+(img.dataset.label||'IMAGE')+'</span><code>'+img.getAttribute('src')+'</code>';
+  img.replaceWith(d);
+}
+</script>
+<style>
+:root{
+  --bg:#020407; --green:#39ff14; --lime:#b6ff3b; --pink:#ff4fd8; --cyan:#38f2ff; --yellow:#ffd23f;
+  --ink:#d9ffe0; --dim:#7fa58a; --panel:#06110b; --line:rgba(57,255,20,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:VT323,ui-monospace,monospace;font-size:22px;line-height:1.3;overflow-x:hidden}
+a{color:var(--green)}
+#sky{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+.crt{position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.45));}
+
+/* placeholders */
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--dim);text-align:center;border:2px dashed var(--line);padding:10px}
+.ph span{font:10px/1.5 "Press Start 2P",monospace;color:var(--green)}
+.ph code{font:16px VT323,monospace;opacity:.8}
+.ph.logo{width:150px;height:150px;border-radius:50%}
+.ph.shot{position:absolute;inset:0;border:0;background:repeating-linear-gradient(45deg,#06110b 0 10px,#081a0f 10px 20px)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;
+  background:rgba(2,4,7,.85);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--line);font:9px "Press Start 2P",monospace}
+.nav a{text-decoration:none;color:var(--green)}
+.nav .mid{color:var(--pink);letter-spacing:.1em}
+.nav button{font:inherit;color:var(--green);background:none;border:1px solid var(--line);padding:6px 8px;cursor:pointer}
+
+/* hero */
+.hero{position:relative;min-height:92svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 18px 30px}
+.bureau{font:10px/1.8 "Press Start 2P",monospace;color:var(--pink);letter-spacing:.1em;margin-bottom:22px}
+.logo{width:150px;height:150px;object-fit:contain;margin-bottom:10px;filter:drop-shadow(0 0 20px rgba(57,255,20,.4))}
+.ufo{width:min(260px,62vw);margin:0 auto -10px;animation:hover 3s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-12px) rotate(-2deg)}}
+.ufo .beam{animation:beam 1.6s ease-in-out infinite;transform-origin:50% 0}
+@keyframes beam{50%{opacity:.35}}
+h1{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(3rem,15vw,8rem);line-height:.9;color:var(--green);
+  text-shadow:0 0 6px rgba(57,255,20,.8),0 0 28px rgba(57,255,20,.45),4px 4px 0 #0a3d12;position:relative;animation:flick 6s infinite}
+h1 small{display:block;font:clamp(10px,2.6vw,15px)/1.6 "Press Start 2P",monospace;color:var(--yellow);text-shadow:0 0 10px rgba(255,210,63,.6);margin-top:14px;letter-spacing:.12em}
+@keyframes flick{0%,92%,100%{opacity:1;transform:none}93%{opacity:.6;transform:skewX(-6deg)}94%{opacity:1}96%{opacity:.75;transform:translateX(3px)}97%{opacity:1;transform:none}}
+.tagline{margin-top:20px;font-size:26px;color:var(--ink)}
+.counter{margin-top:24px;display:flex;align-items:center;gap:10px;font-size:20px;color:var(--dim);flex-wrap:wrap;justify-content:center}
+.digits{display:flex;gap:3px}
+.digits b{font:14px "Press Start 2P",monospace;background:#000;color:var(--green);border:1px solid #1d4d23;padding:6px 5px}
+.badges{margin-top:22px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.badges span{font:8px/1 "Press Start 2P",monospace;padding:7px 8px;border:2px outset #6a6a6a;background:#1b1b1b;color:#ddd}
+.badges span:nth-child(1){background:#2a0033;color:var(--pink)}
+.badges span:nth-child(2){background:#332b00;color:var(--yellow);animation:blinkB 1s steps(2) infinite}
+.badges span:nth-child(3){background:#001f33;color:var(--cyan)}
+@keyframes blinkB{50%{opacity:.3}}
+
+.ticker{position:relative;overflow:hidden;border-block:2px solid var(--green);background:#001a05;padding:8px 0;white-space:nowrap}
+.ticker div{display:inline-block;padding-left:100%;animation:tick 48s linear infinite;font-size:24px;color:var(--lime)}
+.ticker b{color:var(--pink);font-weight:400}
+@keyframes tick{to{transform:translateX(-100%)}}
+
+/* layout */
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+.intro{max-width:760px;margin:70px auto 30px;padding:24px;border:2px solid var(--line);background:rgba(6,17,11,.75);position:relative}
+.intro::before{content:"⚠ A MESSAGE FROM THE VISITOR BUREAU";position:absolute;top:-12px;left:16px;background:var(--bg);padding:0 8px;font:9px "Press Start 2P",monospace;color:var(--yellow)}
+.intro p+p{margin-top:12px}
+h2.sec{font:clamp(13px,3.4vw,20px)/1.5 "Press Start 2P",monospace;color:var(--pink);text-align:center;margin:80px 0 8px;text-shadow:0 0 12px rgba(255,79,216,.5)}
+p.secsub{text-align:center;color:var(--dim);margin-bottom:30px}
+
+/* evidence (screenshots) */
+.evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.exhibit{background:#e9f0e3;padding:10px 10px 8px;transform:rotate(var(--r,0deg));box-shadow:0 18px 30px rgba(0,0,0,.6);position:relative;transition:transform .3s}
+.exhibit:hover{transform:rotate(0) scale(1.03);z-index:2}
+.exhibit:nth-child(1){--r:-2.5deg}.exhibit:nth-child(2){--r:1.5deg}.exhibit:nth-child(3){--r:-1deg}
+.exhibit .frame{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.exhibit img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.exhibit figcaption{text-align:center;color:#223;font-size:20px;line-height:1.1;padding:8px 4px 2px}
+.exhibit::before{content:"";position:absolute;top:-10px;left:50%;width:80px;height:22px;margin-left:-40px;background:rgba(255,255,200,.55);transform:rotate(-3deg);z-index:2}
+.exhibit .stamp{position:absolute;right:14px;top:18px;z-index:2;font:9px "Press Start 2P",monospace;color:#d4202a;border:2px solid #d4202a;padding:5px 6px;transform:rotate(-12deg);background:rgba(255,255,255,.15)}
+
+/* chapters */
+.chapter{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;padding:70px 0;border-bottom:1px dashed var(--line)}
+.chapter.flip .copy{order:2}
+.chapter .num{font:10px "Press Start 2P",monospace;color:var(--yellow);letter-spacing:.12em}
+.chapter h3{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(28px,4.6vw,42px);line-height:1;color:var(--green);margin:12px 0 18px;text-shadow:0 0 14px rgba(57,255,20,.35)}
+.chapter p+p{margin-top:12px}
+.chapter .note{margin-top:18px;padding-left:14px;border-left:3px solid var(--pink);color:var(--lime)}
+mark{background:none;color:var(--pink)}
+
+/* mini game console */
+.game{background:linear-gradient(180deg,#1a1d22,#0d0f12);border-radius:18px;padding:12px 12px 10px;box-shadow:0 0 0 2px #2b3038,0 0 40px rgba(57,255,20,.12),0 22px 40px rgba(0,0,0,.6)}
+.game-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;font:8px "Press Start 2P",monospace;color:#9aa;padding:4px 6px 10px}
+.game-bar .t{color:var(--green)}
+.game-bar b{color:#fff;font-weight:400}
+.screen{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 2px #000}
+.screen canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(circle,transparent 60%,rgba(0,0,0,.5))}
+.ov{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;background:rgba(0,0,0,.72);transition:opacity .3s}
+.ov.hide{opacity:0;pointer-events:none}
+.ov h4{font:clamp(11px,2.6vw,15px)/1.4 "Press Start 2P",monospace;color:var(--green);text-shadow:0 0 10px rgba(57,255,20,.6)}
+.ov p{font-size:20px;line-height:1.15;max-width:300px;color:var(--ink)}
+.ov em{font-style:normal;color:var(--yellow)}
+.ov button{font:10px "Press Start 2P",monospace;color:#000;background:var(--green);border:0;padding:12px 16px;cursor:pointer;box-shadow:0 4px 0 #157a05;animation:blinkB 1.2s steps(2) infinite}
+.ov button:active{transform:translateY(3px);box-shadow:0 1px 0 #157a05}
+.game-foot{display:flex;justify-content:space-between;font:7px "Press Start 2P",monospace;color:#667;padding:10px 6px 2px}
+.game-foot i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f33;box-shadow:0 0 8px #f33;margin-right:6px;vertical-align:-1px}
+
+/* CTA */
+.cta{text-align:center;padding:90px 18px 70px}
+.cta h2{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(30px,7vw,60px);color:var(--green);text-shadow:0 0 18px rgba(57,255,20,.45)}
+.cta p{margin:14px auto 30px;max-width:600px}
+.stores{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.store{display:flex;align-items:center;gap:10px;text-decoration:none;color:#000;background:var(--green);padding:14px 20px;font:10px "Press Start 2P",monospace;box-shadow:0 5px 0 #157a05;transition:transform .1s}
+.store.alt{background:var(--pink);box-shadow:0 5px 0 #8a1f73}
+.store:active{transform:translateY(4px)}
+footer{border-top:1px solid var(--line);padding:30px 18px 50px;text-align:center;color:var(--dim);font-size:19px}
+footer a{margin:0 10px}
+footer .small{margin-top:10px;font-size:16px;opacity:.7}
+
+
+/* privacy policy */
+.policy{scroll-margin-top:70px}
+.policy{max-width:860px;margin:10px auto 70px;padding:34px clamp(18px,4vw,40px);background:rgba(4,12,8,.94);border:2px solid var(--line);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;color:#cfe6d4;position:relative}
+.policy-tag{position:absolute;top:-12px;left:18px;background:var(--bg);padding:0 8px;font:9px "Press Start 2P",monospace;color:var(--yellow)}
+.policy h2{font:clamp(14px,3vw,18px)/1.5 "Press Start 2P",monospace;color:var(--green);margin-bottom:6px}
+.policy-meta{color:var(--dim);font-size:14px;margin-bottom:10px}
+.policy h3{font-size:17px;color:var(--lime);margin:24px 0 6px}
+.policy p+p{margin-top:10px}
+.policy ul{margin:8px 0 8px 22px}
+.policy li{margin:4px 0}
+.policy a{color:var(--cyan)}
+
+@media (max-width:820px){
+  body{font-size:21px}
+  .chapter{grid-template-columns:1fr;gap:28px;padding:54px 0}
+  .chapter.flip .copy{order:0}
+  .evidence{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding:14px 6px 26px;margin:0 -18px;padding-inline:18px}
+  .exhibit{flex:0 0 82%;scroll-snap-align:center}
+  .nav .mid{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="crt"></div>
+
+<nav class="nav">
+  <a href="index.html">◂ ARCADE</a>
+  <span class="mid">CRASH LAND VISITOR BUREAU</span>
+  <button id="mute" type="button">SOUND: ON</button>
+</nav>
+
+<header class="hero">
+  <div class="bureau">OFFICIAL VISITOR BUREAU OF CRASH LAND ISLAND</div>
+  <!-- GAME LOGO: images/crashland-logo.png -->
+  <img class="logo" src="images/crashland-logo.png" alt="Crash Land logo" data-ph="logo" data-label="LOGO" onerror="ph(this)">
+  <svg class="ufo" viewBox="0 0 260 150" aria-hidden="true">
+    <polygon class="beam" points="104,62 156,62 210,150 50,150" fill="url(#bm)"/>
+    <defs><linearGradient id="bm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39ff14" stop-opacity=".55"/><stop offset="1" stop-color="#39ff14" stop-opacity="0"/></linearGradient></defs>
+    <ellipse cx="130" cy="42" rx="34" ry="28" fill="#7dffd0" opacity=".85"/>
+    <ellipse cx="130" cy="56" rx="104" ry="20" fill="#9fb3c8"/>
+    <ellipse cx="130" cy="52" rx="104" ry="14" fill="#c9d6e3"/>
+    <g fill="#ff4fd8"><circle cx="58" cy="58" r="4"/><circle cx="98" cy="63" r="4"/><circle cx="162" cy="63" r="4"/><circle cx="202" cy="58" r="4"/></g>
+    <g fill="#39ff14"><circle cx="78" cy="61" r="4"/><circle cx="130" cy="65" r="4"/><circle cx="182" cy="61" r="4"/></g>
+  </svg>
+  <h1>CRASH LAND<small>EST. 1947 (INVOLUNTARILY)</small></h1>
+  <p class="tagline">A small island. A big cover-up. Excellent clam chowder.</p>
+  <div class="counter">You are visitor <span class="digits" id="digits"></span> (we're watching)</div>
+  <div class="badges"><span>TRUST NO ONE</span><span>UNDER CONSTRUCTION SINCE 1997</span><span>BEST VIEWED AT 800×600</span></div>
+</header>
+
+<div class="ticker"><div>
+  BREAKING: Local man insists his neighbor "has always blinked like that" &nbsp;<b>✦</b>&nbsp;
+  Island cow population down 40% for the fiscal year &nbsp;<b>✦</b>&nbsp;
+  Government confirms there is nothing to confirm &nbsp;<b>✦</b>&nbsp;
+  WEATHER: Clear skies, 80% chance of unexplained lights &nbsp;<b>✦</b>&nbsp;
+  Crop circle at Doorbell Farm declared "probably the wind" &nbsp;<b>✦</b>&nbsp;
+  Black sedans spotted outside laundromat for 27th consecutive year &nbsp;<b>✦</b>&nbsp;
+  Sam Durisch's post about the lights deleted for "unrelated reasons" &nbsp;<b>✦</b>
+</div></div>
+
+<main class="wrap">
+
+  <section class="intro">
+    <p>Ladies, gentlemen, and whatever is currently wearing Mr. Hendricks: <mark>welcome</mark>.</p>
+    <p>You are about to learn the true and totally unclassified history of Crash Land, the only island on Earth with more UFO sightings than residents. Scroll slowly. Read carefully. Play every game.</p>
+    <p>And if a man in a black suit asks what you've been reading, the answer is "recipes."</p>
+  </section>
+
+  <!-- ============ SCREENSHOTS ============ -->
+  <h2 class="sec">EXHIBIT A · B · C</h2>
+  <p class="secsub">Declassified footage. Please do not zoom in. We mean it.</p>
+  <div class="evidence">
+    <figure class="exhibit"><div class="frame">
+      <!-- SCREENSHOT 1: images/crashland-1.png -->
+      <img src="images/crashland-1.png" alt="Crash Land screenshot 1" data-ph="shot" data-label="SCREENSHOT 1" onerror="ph(this)" loading="lazy">
+    </div><span class="stamp">CLASSIFIED</span><figcaption>Exhibit A — "Weather balloon"</figcaption></figure>
+    <figure class="exhibit"><div class="frame">
+      <!-- SCREENSHOT 2: images/crashland-2.png -->
+      <img src="images/crashland-2.png" alt="Crash Land screenshot 2" data-ph="shot" data-label="SCREENSHOT 2" onerror="ph(this)" loading="lazy">
+    </div><span class="stamp">TOP SECRET</span><figcaption>Exhibit B — "Swamp gas"</figcaption></figure>
+    <figure class="exhibit"><div class="frame">
+      <!-- SCREENSHOT 3: images/crashland-3.png -->
+      <img src="images/crashland-3.png" alt="Crash Land screenshot 3" data-ph="shot" data-label="SCREENSHOT 3" onerror="ph(this)" loading="lazy">
+    </div><span class="stamp">REDACTED</span><figcaption>Exhibit C — "Just a regular cow"</figcaption></figure>
+  </div>
+
+  <h2 class="sec">THE HISTORY</h2>
+  <p class="secsub">Five chapters. Five arcade machines. Zero official comment.</p>
+
+  <!-- ============ CHAPTER 1 ============ -->
+  <section class="chapter">
+    <div class="copy">
+      <div class="num">CHAPTER I · 1947</div>
+      <h3>The Island Nobody Ordered</h3>
+      <p>Crash Land wasn't always called Crash Land. For roughly forty minutes in the summer of 1947, it was called <mark>Pleasant Rock</mark>.</p>
+      <p>Then something the size of a church bus came screaming out of the sky, skipped across the bay like a stone, and parked itself in Mayor Thaddeus Doorbell's turnip field.</p>
+      <p>The Mayor, a practical man, did what any great leader would. He renamed the island, sold commemorative mugs, and told the Air Force it was a weather balloon. The Air Force, for once in its life, agreed with somebody.</p>
+      <p class="note">▸ Re-enact the original landing. Try to do better than they did. They did not do well.</p>
+    </div>
+    <div class="game" data-game="lander">
+      <div class="game-bar"><span class="t">SAUCER DOWN</span><span>SCORE <b data-score>0</b></span><span>HI <b data-best>0</b></span></div>
+      <div class="screen"><canvas></canvas>
+        <div class="ov"><h4>SAUCER DOWN</h4><p class="ov-msg">Hold to fire thrusters. Hold to the left or right of the saucer to drift that way. Land gently on the pink pad.</p><button>INSERT COIN</button></div>
+      </div>
+      <div class="game-foot"><span><i></i>1 PLAYER</span><span>HOLD · STEER</span></div>
+    </div>
+  </section>
+
+  <!-- ============ CHAPTER 2 ============ -->
+  <section class="chapter flip">
+    <div class="copy">
+      <div class="num">CHAPTER II · 1978</div>
+      <h3>The Great Cow Shortage</h3>
+      <p>By the late seventies the visitors were back, and they had developed a taste. Not for people, thank goodness. For <mark>livestock</mark>.</p>
+      <p>Farmers would go to bed with forty head of cattle and wake up with thirty-one and a perfectly circular scorch mark. One dairy reported a cow returned two weeks later, wearing a tiny tag and refusing to discuss it.</p>
+      <p>The island's dairy industry pivoted to "artisanal oat milk" a full four decades ahead of schedule. The island council called it "proactive."</p>
+      <p class="note">▸ Hold the beam. Collect the cows. Do not abduct the farmer. He's had a rough year.</p>
+    </div>
+    <div class="game" data-game="cows">
+      <div class="game-bar"><span class="t">MOO-VE IT</span><span>COWS <b data-score>0</b></span><span>HI <b data-best>0</b></span></div>
+      <div class="screen"><canvas></canvas>
+        <div class="ov"><h4>MOO-VE IT</h4><p class="ov-msg">Slide to move the saucer. Hold down to fire the tractor beam. 30 seconds. Cows only, please.</p><button>INSERT COIN</button></div>
+      </div>
+      <div class="game-foot"><span><i></i>1 PLAYER</span><span>DRAG · HOLD</span></div>
+    </div>
+  </section>
+
+  <!-- ============ CHAPTER 3 ============ -->
+  <section class="chapter">
+    <div class="copy">
+      <div class="num">CHAPTER III · 1989</div>
+      <h3>They Walk Among Us</h3>
+      <p>In 1989 the <mark>Crash Land Gazette</mark> ran a front page that sold out in eleven minutes: OUR SCHOOL BOARD IS 60% LIZARD.</p>
+      <p>Nobody sued. That was the suspicious part.</p>
+      <p>Today the island's reptilian residents are fully integrated into daily life. They run the hardware store, coach Little League, and go strangely quiet near heat lamps. You can only tell them apart by the blink. Humans blink up and down. Lizards blink <mark>sideways</mark>.</p>
+      <p>Old copies of the Gazette are still floating around the island. Collect them in-game and each one unlocks something the editor was really not supposed to print.</p>
+      <p class="note">▸ Tap the lizards. Spare the humans. Yes, Greg Nap is human. We checked twice.</p>
+    </div>
+    <div class="game" data-game="lizard">
+      <div class="game-bar"><span class="t">SPOT THE LIZARD</span><span>SCORE <b data-score>0</b></span><span>HI <b data-best>0</b></span></div>
+      <div class="screen"><canvas></canvas>
+        <div class="ov"><h4>SPOT THE LIZARD</h4><p class="ov-msg">Residents pop up in the windows. Watch their eyes. Tap anyone with yellow, slit, sideways-blinking eyes. Three mistakes and the lizards take over the PTA.</p><button>INSERT COIN</button></div>
+      </div>
+      <div class="game-foot"><span><i></i>1 PLAYER</span><span>TAP</span></div>
+    </div>
+  </section>
+
+  <!-- ============ CHAPTER 4 ============ -->
+  <section class="chapter flip">
+    <div class="copy">
+      <div class="num">CHAPTER IV · 1997</div>
+      <h3>The Men in Black Have Entered the Chat</h3>
+      <p>Every great cover-up eventually gets an HR department. Crash Land's arrived in 1997, in a convoy of identical black sedans.</p>
+      <p>The <mark>Men in Black</mark> set up an office above the laundromat, wiped the memories of 2,300 residents, then had to do it all again because they forgot to wipe the guy who runs the laundromat.</p>
+      <p>They are polite. They are thorough. They own one suit each, in bulk. And they will absolutely chase you across a parking lot.</p>
+      <p class="note">▸ Dodge the agents. Grab the alien ore. Don't look at the flashy pen.</p>
+    </div>
+    <div class="game" data-game="dodge">
+      <div class="game-bar"><span class="t">NOTHING TO SEE HERE</span><span>SCORE <b data-score>0</b></span><span>HI <b data-best>0</b></span></div>
+      <div class="screen"><canvas></canvas>
+        <div class="ov"><h4>NOTHING TO SEE HERE</h4><p class="ov-msg">Slide left and right to dodge falling agents. Grab pink ore for bonus points. Survive as long as you can.</p><button>INSERT COIN</button></div>
+      </div>
+      <div class="game-foot"><span><i></i>1 PLAYER</span><span>DRAG</span></div>
+    </div>
+  </section>
+
+  <!-- ============ CHAPTER 5 ============ -->
+  <section class="chapter">
+    <div class="copy">
+      <div class="num">CHAPTER V · TONIGHT</div>
+      <h3>And Now... You</h3>
+      <p>Which brings us to tonight. Clear skies. Calm seas. And one small saucer, piloted by <mark>you</mark>, that has just made the island's most traditional entrance: face-first.</p>
+      <p>Your ship is damaged. Your planet is far. The jets are already scrambling, the lizards are already watching, and Sam Durisch has already posted about it.</p>
+      <p>So do what any stranded visitor would. Abduct the locals. Mine the ore. Edit a little DNA. Build a base under the sea. Outrun the Men in Black. Then phone home, if you can remember the number.</p>
+      <p class="note">▸ Repeat the signal back to the mothership. Get it wrong and they hang up. Long distance is expensive.</p>
+    </div>
+    <div class="game" data-game="simon">
+      <div class="game-bar"><span class="t">PHONE HOME</span><span>ROUND <b data-score>0</b></span><span>HI <b data-best>0</b></span></div>
+      <div class="screen"><canvas></canvas>
+        <div class="ov"><h4>PHONE HOME</h4><p class="ov-msg">Watch and listen to the signal, then tap the pads in the same order. Each round adds one more tone.</p><button>INSERT COIN</button></div>
+      </div>
+      <div class="game-foot"><span><i></i>1 PLAYER</span><span>TAP</span></div>
+    </div>
+  </section>
+</main>
+
+<section class="cta">
+  <h2>CRASH LAND YOURSELF</h2>
+  <p>Crash Land: Alien Simulator is available now. Free to play. Side effects may include missing time and a sudden interest in cattle.</p>
+  <div class="stores">
+    <!-- Replace # with your App Store and Google Play links -->
+    <a class="store" href="#">▶ APP STORE</a>
+    <a class="store alt" href="#">▶ GOOGLE PLAY</a>
+  </div>
+</section>
+
+
+<!-- ============ PRIVACY POLICY ============ -->
+<!-- Link to this from the App Store / Google Play / AdMob as: https://YOURDOMAIN/crash-land.html#privacy -->
+<section class="policy" id="privacy">
+  <div class="policy-tag">DECLASSIFIED DOCUMENT</div>
+  <h2>Privacy Policy</h2>
+  <p class="policy-meta">Crash Land: Alien Simulator · Mastermind Games · Effective December 5, 2026</p>
+
+  <h3>1. Overview</h3>
+  <p>Crash Land: Alien Simulator (the "Game") is developed and published by Mastermind Games ("we," "us"). This policy explains what information is collected when you play the Game, how it is used, and the choices you have.</p>
+
+  <h3>2. Information we collect</h3>
+  <p>We do not require an account, and we do not ask for your name, email address, phone number, contacts, or photos. Your game progress and settings are saved locally on your device and are not sent to us.</p>
+
+  <h3>3. Advertising</h3>
+  <p>The Game is free and supported by ads. Ads are provided by Google AdMob and Unity LevelPlay, along with the ad networks they work with. These partners may automatically collect information such as:</p>
+  <ul>
+    <li>Your device's advertising identifier (IDFA on iOS, Advertising ID on Android)</li>
+    <li>IP address and approximate location based on that IP address</li>
+    <li>Device type, operating system, language, and app version</li>
+    <li>How you interact with the ads you are shown</li>
+  </ul>
+  <p>This information is used to show ads, measure their performance, limit how often you see the same ad, prevent fraud, and, where you allow it, personalize ads. Our partners handle this information under their own privacy policies:</p>
+  <ul>
+    <li>Google: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses information from apps that use its services</a></li>
+    <li>Unity / LevelPlay: <a href="https://unity.com/legal/privacy-policy" target="_blank" rel="noopener">Unity Privacy Policy</a></li>
+  </ul>
+
+  <h3>4. Your choices</h3>
+  <ul>
+    <li><strong>iPhone and iPad:</strong> The Game asks for permission before tracking you across other companies' apps and websites. You can change this anytime in Settings → Privacy &amp; Security → Tracking.</li>
+    <li><strong>Android:</strong> You can reset or delete your Advertising ID, or opt out of personalized ads, in your device's Settings → Google → Ads (or Settings → Privacy → Ads).</li>
+    <li><strong>EEA, UK, and Switzerland:</strong> Where required, the Game shows a consent message so you can choose whether your data is used for personalized ads.</li>
+    <li><strong>Rewarded ads</strong> are always optional. You choose whether to watch them.</li>
+  </ul>
+
+  <h3>5. Purchases</h3>
+  <p>If the Game offers in-app purchases, payments are processed entirely by Apple or Google. We never receive or store your payment information.</p>
+
+  <h3>6. Children's privacy</h3>
+  <p>The Game is not directed at children under 13, and we do not knowingly collect personal information from children. If you believe a child has provided personal information through the Game, contact us and we will help remove it.</p>
+
+  <h3>7. Data storage and security</h3>
+  <p>We do not keep personal information on our own servers. Information collected by our advertising partners is stored and protected by them as described in their policies.</p>
+
+  <h3>8. Your rights</h3>
+  <p>Depending on where you live (for example, under the GDPR in Europe or the CCPA in California), you may have the right to access, correct, or delete personal information, and to opt out of its sale or sharing for advertising. Because we do not hold personal information ourselves, most requests are handled through the device settings above or directly with our advertising partners. You can also contact us and we will help.</p>
+
+  <h3>9. Changes to this policy</h3>
+  <p>We may update this policy from time to time. Changes will be posted on this page with a new effective date.</p>
+
+  <h3>10. Contact</h3>
+  <p>Questions about this policy? Email <a href="mailto:support@mastermindgames.io">support@mastermindgames.io</a>.</p>
+</section>
+
+<footer>
+  <a href="index.html">Arcade</a> · <a href="lockdown.html">LockDown</a> · <a href="#privacy">Privacy Policy</a>
+  <div>© <span id="yr">2026</span> Mastermind Games</div>
+  <div class="small">This website has been reviewed and approved by absolutely no government agency. Crash Land is a work of fiction. The cows are fine.</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+/* ---------- visitor counter ---------- */
+(function(){
+  var n=0; try{n=+localStorage.getItem('cl_visits')||0;localStorage.setItem('cl_visits',n+1);}catch(e){}
+  var num=String(1947+Math.floor(Date.now()/86400000)%9000*7+n).padStart(7,'0');
+  document.getElementById('digits').innerHTML=num.split('').map(function(d){return '<b>'+d+'</b>'}).join('');
+})();
+
+/* ---------- background sky ---------- */
+(function(){
+  var cv=document.getElementById('sky'),c=cv.getContext('2d'),st=[],w,h,u=null,last=0;
+  function size(){var d=Math.min(2,devicePixelRatio||1);w=innerWidth;h=innerHeight;cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0);
+    st=[];for(var i=0;i<Math.round(w*h/5000);i++)st.push([Math.random()*w,Math.random()*h,Math.random()*6,Math.random()<.1?2:1]);}
+  size();addEventListener('resize',size);
+  function f(t){requestAnimationFrame(f);if(t-last<50)return;last=t;
+    c.clearRect(0,0,w,h);
+    for(var i=0;i<st.length;i++){var s=st[i];c.globalAlpha=.3+.7*Math.abs(Math.sin(t/900+s[2]));c.fillStyle=s[3]>1?'#b6ff3b':'#cfe';c.fillRect(s[0],s[1],s[3],s[3]);}
+    c.globalAlpha=1;
+    if(!u&&Math.random()<.004)u={x:-40,y:40+Math.random()*h*.5,v:2+Math.random()*3};
+    if(u){u.x+=u.v*2;u.y+=Math.sin(u.x/40)*.8;
+      c.fillStyle='rgba(159,179,200,.7)';c.beginPath();c.ellipse(u.x,u.y,12,4,0,0,7);c.fill();
+      c.fillStyle='rgba(125,255,208,.7)';c.beginPath();c.ellipse(u.x,u.y-3,5,4,0,Math.PI,0);c.fill();
+      if(u.x>w+40)u=null;}
+  }
+  requestAnimationFrame(f);
+})();
+
+/* ---------- sound ---------- */
+var actx=null,muted=false;
+try{muted=localStorage.getItem('cl_mute')==='1'}catch(e){}
+var muteBtn=document.getElementById('mute');
+function paintMute(){muteBtn.textContent='SOUND: '+(muted?'OFF':'ON')}
+paintMute();
+muteBtn.onclick=function(){muted=!muted;paintMute();try{localStorage.setItem('cl_mute',muted?'1':'0')}catch(e){}};
+function audio(){
+  if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  if(actx&&actx.state==='suspended')actx.resume();
+  return actx;
+}
+function beep(f,d,type,vol,slide){
+  if(muted)return;var a=audio();if(!a)return;
+  d=d||.1;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime;
+  o.type=type||'square';o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
+  g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02);
+}
+
+/* ---------- shared helpers ---------- */
+var W=320,H=240,PF='"Press Start 2P",monospace';
+function rnd(a,b){return a+Math.random()*(b-a)}
+function store(k,v){try{if(v===undefined)return +localStorage.getItem(k)||0;localStorage.setItem(k,v)}catch(e){return 0}}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function mkStars(n,maxY){var a=[];for(var i=0;i<n;i++)a.push([Math.random()*W,Math.random()*(maxY||H*.75),Math.random()*6]);return a}
+function stars(c,a){var t=performance.now()/600;c.fillStyle='#d8ffe8';for(var i=0;i<a.length;i++){c.globalAlpha=.35+.65*Math.abs(Math.sin(t+a[i][2]));c.fillRect(a[i][0]|0,a[i][1]|0,1,1)}c.globalAlpha=1}
+function text(c,s,x,y,col,size,align){c.font=(size||8)+'px '+PF;c.textAlign=align||'left';c.fillStyle='#000';c.fillText(s,x+1,y+1);c.fillStyle=col||'#39ff14';c.fillText(s,x,y)}
+function saucer(c,x,y,sc,flame){
+  sc=sc||1;c.save();c.translate(x,y);c.scale(sc,sc);
+  if(flame){c.fillStyle='rgba(57,255,20,'+rnd(.35,.7)+')';c.beginPath();c.moveTo(-5,4);c.lineTo(5,4);c.lineTo(rnd(1,3),rnd(13,19));c.lineTo(rnd(-3,-1),rnd(13,19));c.fill()}
+  c.fillStyle='rgba(125,255,208,.85)';c.beginPath();c.ellipse(0,-2,6,5.5,0,Math.PI,0);c.fill();
+  c.fillStyle='#8ea3b8';c.beginPath();c.ellipse(0,1.5,13,4.5,0,0,7);c.fill();
+  c.fillStyle='#c9d6e3';c.beginPath();c.ellipse(0,0,13,3,0,0,7);c.fill();
+  var k=Math.floor(performance.now()/140);
+  for(var i=0;i<4;i++){c.fillStyle=(i+k)%2?'#ff4fd8':'#39ff14';c.fillRect(-10+i*6.2,1.5,2,2)}
+  c.restore();
+}
+
+/* ---------- game shell ---------- */
+function Shell(root,game){
+  var s=this;s.root=root;s.g=game;game.sh=s;
+  s.cv=root.querySelector('canvas');s.c=s.cv.getContext('2d');
+  s.ov=root.querySelector('.ov');s.scoreEl=root.querySelector('[data-score]');s.bestEl=root.querySelector('[data-best]');
+  s.key='cl_best_'+game.id;s.best=store(s.key);s.bestEl.textContent=s.best;
+  s.running=false;s.visible=true;s.score=0;s.px=W/2;s.py=H/2;s.down=false;s.raf=0;
+  game.reset();s.resize();addEventListener('resize',function(){s.resize()});
+  root.querySelector('.ov button').addEventListener('click',function(){s.start()});
+  function pos(e){var r=s.cv.getBoundingClientRect();s.px=(e.clientX-r.left)/r.width*W;s.py=(e.clientY-r.top)/r.height*H}
+  s.cv.addEventListener('pointerdown',function(e){if(!s.running)return;e.preventDefault();try{s.cv.setPointerCapture(e.pointerId)}catch(_){}pos(e);s.down=true;game.down&&game.down(s.px,s.py)});
+  s.cv.addEventListener('pointermove',function(e){if(!s.running)return;pos(e)});
+  function up(){s.down=false}
+  s.cv.addEventListener('pointerup',up);s.cv.addEventListener('pointercancel',up);s.cv.addEventListener('lostpointercapture',up);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){s.visible=es[0].isIntersecting;if(s.visible&&s.running&&!s.raf)s.kick()},{threshold:.1}).observe(root);
+  }
+  s.paint();
+}
+Shell.prototype.resize=function(){
+  var r=this.cv.getBoundingClientRect();if(!r.width)return;
+  var d=Math.min(2,devicePixelRatio||1);
+  this.cv.width=Math.round(r.width*d);this.cv.height=Math.round(r.width*d*H/W);
+  this.c.setTransform(this.cv.width/W,0,0,this.cv.height/H,0,0);
+  if(!this.running)this.paint();
+};
+Shell.prototype.paint=function(){this.g.draw(this.c)};
+Shell.prototype.setScore=function(v){this.score=v;this.scoreEl.textContent=v};
+Shell.prototype.start=function(){
+  audio();this.ov.classList.add('hide');this.setScore(0);this.down=false;this.px=W/2;
+  this.g.reset();this.running=true;beep(660,.08);var s=this;setTimeout(function(){beep(990,.1)},90);this.kick();
+};
+Shell.prototype.kick=function(){var s=this;s.last=performance.now();s.raf=requestAnimationFrame(function(t){s.loop(t)})};
+Shell.prototype.loop=function(t){
+  var s=this;s.raf=0;if(!s.running)return;
+  var dt=Math.min(.04,Math.max(0,(t-s.last)/1000));s.last=t;
+  s.g.update(dt);s.g.draw(s.c);
+  if(s.running&&s.visible)s.raf=requestAnimationFrame(function(t){s.loop(t)});
+};
+Shell.prototype.end=function(msg){
+  var s=this;s.running=false;s.down=false;
+  if(s.score>s.best){s.best=s.score;store(s.key,s.best);s.bestEl.textContent=s.best;msg+='<br><em>NEW HIGH SCORE!</em>'}
+  s.ov.querySelector('.ov-msg').innerHTML=msg+'<br><em>SCORE: '+s.score+'</em>';
+  s.ov.querySelector('button').textContent='PLAY AGAIN';
+  setTimeout(function(){s.ov.classList.remove('hide')},500);
+};
+
+/* ===================================================================
+   GAME 1 — SAUCER DOWN (lander)
+   =================================================================== */
+var Lander={id:'lander',st:mkStars(45,150),
+  reset:function(){this.level=1;this.boom=null;this.round()},
+  round:function(){
+    var L=this.level;this.grav=30+L*4;
+    this.x=rnd(60,260);this.y=26;this.vx=rnd(-25,25);this.vy=0;this.fuel=100;this.thr=false;
+    this.padW=Math.max(30,60-L*5);this.padX=Math.round(rnd(16,W-16-this.padW));this.padY=212;
+    var xs=[];for(var x=0;x<=W;x+=16)xs.push(x);xs.push(this.padX,this.padX+this.padW);
+    xs.sort(function(a,b){return a-b});
+    var self=this;this.ter=xs.map(function(x){return [x,(x>=self.padX&&x<=self.padX+self.padW)?self.padY:rnd(194,228)]});
+    this.msg='ROUND '+L;this.msgT=1.3;this.landed=0;
+  },
+  ground:function(x){var t=this.ter;for(var i=0;i<t.length-1;i++){if(x>=t[i][0]&&x<=t[i+1][0]){var k=(x-t[i][0])/((t[i+1][0]-t[i][0])||1);return t[i][1]+(t[i+1][1]-t[i][1])*k}}return 220},
+  update:function(dt){
+    var s=this.sh;if(this.msgT>0)this.msgT-=dt;
+    if(this.boom){this.boom.t-=dt;this.boom.p.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt});
+      if(this.boom.t<=0)s.end('THE SAUCER IS NOW A CRATER.<br>THE MAYOR IS ALREADY PRINTING MUGS.');return}
+    if(this.landed){this.landed-=dt;if(this.landed<=0){this.level++;this.round()}return}
+    this.thr=s.down&&this.fuel>0;
+    var ax=0,ay=this.grav;
+    if(this.thr){ay-=this.grav*2.5;ax=Math.max(-1,Math.min(1,(s.px-this.x)/30))*70;this.fuel=Math.max(0,this.fuel-20*dt);if(Math.random()<.25)beep(rnd(80,120),.05,'sawtooth',.02)}
+    this.vx+=ax*dt;this.vy+=ay*dt;this.vx*=1-.25*dt;
+    this.x+=this.vx*dt;this.y+=this.vy*dt;
+    if(this.x<12){this.x=12;this.vx=Math.abs(this.vx)*.4}
+    if(this.x>W-12){this.x=W-12;this.vx=-Math.abs(this.vx)*.4}
+    if(this.y<14){this.y=14;if(this.vy<0)this.vy=0}
+    var gy=this.ground(this.x);
+    if(this.y+6>=gy){
+      var onPad=Math.abs(this.x-(this.padX+this.padW/2))<=this.padW/2-7;
+      if(onPad&&this.vy<42&&Math.abs(this.vx)<30){
+        this.y=gy-6;var pts=100*this.level+Math.round(this.fuel);s.setScore(s.score+pts);
+        this.msg='TOUCHDOWN +'+pts;this.msgT=1.5;this.landed=1.6;beep(523,.1);setTimeout(function(){beep(784,.16)},110);
+      }else{
+        var x=this.x,y=this.y;this.boom={t:1.3,p:[]};
+        for(var i=0;i<46;i++)this.boom.p.push({x:x,y:y,vx:rnd(-90,90),vy:rnd(-130,-10),c:Math.random()<.5?'#39ff14':(Math.random()<.5?'#ffd23f':'#ff4fd8')});
+        beep(140,.6,'sawtooth',.08,-110);
+      }
+    }
+  },
+  draw:function(c){
+    c.fillStyle='#020509';c.fillRect(0,0,W,H);stars(c,this.st);
+    c.fillStyle='#16241c';c.beginPath();c.arc(270,40,16,0,7);c.fill();
+    c.fillStyle='#0a1610';c.beginPath();c.moveTo(0,H);this.ter.forEach(function(p){c.lineTo(p[0],p[1])});c.lineTo(W,H);c.fill();
+    c.strokeStyle='#39ff14';c.lineWidth=1.2;c.beginPath();this.ter.forEach(function(p,i){i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.stroke();
+    c.fillStyle='#ff4fd8';c.fillRect(this.padX,this.padY-1,this.padW,3);
+    var on=Math.floor(performance.now()/300)%2;c.fillStyle=on?'#ffd23f':'#553';c.fillRect(this.padX-2,this.padY-5,3,3);c.fillRect(this.padX+this.padW-1,this.padY-5,3,3);
+    if(this.boom){this.boom.p.forEach(function(p){c.fillStyle=p.c;c.fillRect(p.x,p.y,2,2)})}
+    else saucer(c,this.x,this.y,1,this.thr);
+    text(c,'FUEL',6,14);c.strokeStyle='#39ff14';c.strokeRect(42.5,6.5,62,8);c.fillStyle=this.fuel>25?'#39ff14':'#ff3355';c.fillRect(44,8,59*this.fuel/100,5);
+    var safe=this.vy<42&&Math.abs(this.vx)<30;
+    text(c,'DROP '+Math.max(0,Math.round(this.vy)),W-6,14,safe?'#39ff14':'#ff3355',8,'right');
+    text(c,'DRIFT '+Math.round(Math.abs(this.vx)),W-6,26,Math.abs(this.vx)<30?'#39ff14':'#ff3355',8,'right');
+    if(this.msgT>0)text(c,this.msg,W/2,100,'#ffd23f',10,'center');
+  }
+};
+
+/* ===================================================================
+   GAME 2 — MOO-VE IT (abduction beam)
+   =================================================================== */
+var UY=42,GY=206;
+function cow(c,e){
+  var x=e.x,y=e.y,d=e.vx>=0?1:-1,air=e.y<GY-1,k=Math.floor(performance.now()/160+e.w)%2;
+  c.save();c.translate(Math.round(x),Math.round(y));c.scale(d,1);
+  c.fillStyle='#f4f4f4';c.fillRect(-8,-11,16,8);
+  c.fillStyle='#111';c.fillRect(-5,-11,4,3);c.fillRect(2,-8,4,3);c.fillRect(-7,-6,3,2);
+  c.fillStyle='#f4f4f4';c.fillRect(7,-14,6,6);c.fillStyle='#f6a';c.fillRect(11,-10,3,3);
+  c.fillStyle='#111';c.fillRect(9,-13,1,1);c.fillRect(7,-15,1,2);
+  c.fillStyle='#ddd';
+  if(air){c.fillRect(-8,-3,2,4+k);c.fillRect(-3,-3,2,5-k);c.fillRect(2,-3,2,4+k);c.fillRect(6,-3,2,5-k)}
+  else{c.fillRect(-7+k,-3,2,3);c.fillRect(-3-k,-3,2,3);c.fillRect(2+k,-3,2,3);c.fillRect(6-k,-3,2,3)}
+  c.fillStyle='#111';c.fillRect(-10,-11,2,1);
+  c.restore();
+}
+function farmer(c,e){
+  var k=Math.floor(performance.now()/160)%2;c.save();c.translate(Math.round(e.x),Math.round(e.y));
+  c.fillStyle='#3a6ad4';c.fillRect(-3,-12,6,7);c.fillStyle='#c33';c.fillRect(-3,-12,6,2);
+  c.fillStyle='#3a6ad4';c.fillRect(-3,-5,2,5-k);c.fillRect(1,-5,2,4+k);
+  c.fillStyle='#f0c090';c.fillRect(-2,-17,4,5);
+  c.fillStyle='#e8c43c';c.fillRect(-5,-18,10,2);c.fillRect(-3,-21,6,3);
+  c.strokeStyle='#8a6a3a';c.lineWidth=1;c.beginPath();c.moveTo(5,-2);c.lineTo(5,-22);c.stroke();
+  c.fillStyle='#aaa';c.fillRect(3,-24,1,3);c.fillRect(5,-24,1,3);c.fillRect(7,-24,1,3);c.fillRect(3,-22,5,1);
+  c.restore();
+}
+var Cows={id:'cows',st:mkStars(40,120),
+  reset:function(){this.t=30;this.ux=W/2;this.ents=[];this.sp=.3;this.flash=0;this.msg='';this.beam=false},
+  half:function(y){return 5+(y-UY)/(GY-UY)*18},
+  update:function(dt){
+    var s=this.sh;this.t-=dt;
+    if(this.t<=0){this.t=0;s.end(s.score+' COWS ACQUIRED.<br>THE DAIRY BOARD IS FURIOUS.');return}
+    this.ux+=(Math.max(14,Math.min(W-14,s.px))-this.ux)*Math.min(1,dt*7);
+    this.beam=s.down;if(this.beam&&Math.random()<.15)beep(rnd(180,220),.06,'triangle',.025);
+    this.sp-=dt;
+    if(this.sp<=0){this.sp=rnd(.55,1.2);var dir=Math.random()<.5?1:-1,f=Math.random()<.2;
+      this.ents.push({x:dir>0?-14:W+14,y:GY,vx:dir*(f?34:rnd(16,40)),vy:0,f:f,w:Math.random()*9})}
+    for(var i=0;i<this.ents.length;i++){var e=this.ents[i];
+      var inB=this.beam&&Math.abs(e.x-this.ux)<this.half(e.y)+4;
+      if(inB){e.vy=-62;e.x+=(this.ux-e.x)*Math.min(1,dt*3)}
+      else if(e.y<GY)e.vy+=260*dt;
+      e.y+=e.vy*dt;
+      if(e.y>=GY){e.y=GY;e.vy=0;e.x+=e.vx*dt}
+      if(e.y<=UY+10){e.dead=true;
+        if(e.f){s.setScore(Math.max(0,s.score-3));this.flash=1.4;this.msg='NOT THE FARMER! -3';beep(160,.35,'sawtooth',.06,-60)}
+        else{s.setScore(s.score+1);beep(rnd(700,900),.07);this.flash=.5;this.msg='MOO!'}}
+      if(e.x<-30||e.x>W+30)e.dead=true;
+    }
+    this.ents=this.ents.filter(function(e){return !e.dead});
+    if(this.flash>0)this.flash-=dt;
+  },
+  draw:function(c){
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#030614');g.addColorStop(1,'#0b1a2a');c.fillStyle=g;c.fillRect(0,0,W,H);
+    stars(c,this.st);
+    c.fillStyle='#e8f0d8';c.beginPath();c.arc(48,34,12,0,7);c.fill();c.fillStyle='#030614';c.beginPath();c.arc(54,30,11,0,7);c.fill();
+    c.fillStyle='#0c2414';c.beginPath();c.moveTo(0,190);c.quadraticCurveTo(80,160,160,186);c.quadraticCurveTo(240,168,320,184);c.lineTo(320,H);c.lineTo(0,H);c.fill();
+    c.fillStyle='#123a1c';c.fillRect(0,GY,W,H-GY);
+    c.fillStyle='#4a3420';for(var x=4;x<W;x+=26){c.fillRect(x,GY-14,2,14)}c.fillRect(0,GY-11,W,2);c.fillRect(0,GY-6,W,2);
+    c.fillStyle='#5a1414';c.fillRect(250,GY-34,40,34);c.fillStyle='#7a1e1e';c.beginPath();c.moveTo(246,GY-34);c.lineTo(270,GY-50);c.lineTo(294,GY-34);c.fill();
+    c.fillStyle='#ffd23f';c.fillRect(264,GY-24,10,10);
+    if(this.beam){var b=c.createLinearGradient(0,UY,0,GY);b.addColorStop(0,'rgba(57,255,20,.55)');b.addColorStop(1,'rgba(57,255,20,.12)');
+      c.fillStyle=b;c.beginPath();c.moveTo(this.ux-5,UY+4);c.lineTo(this.ux+5,UY+4);c.lineTo(this.ux+this.half(GY),GY+2);c.lineTo(this.ux-this.half(GY),GY+2);c.fill()}
+    for(var i=0;i<this.ents.length;i++){var e=this.ents[i];e.f?farmer(c,e):cow(c,e)}
+    saucer(c,this.ux,UY,1.5,false);
+    text(c,'TIME '+Math.ceil(this.t),6,14,this.t<6?'#ff3355':'#39ff14');
+    if(this.flash>0)text(c,this.msg,W/2,92,this.msg==='MOO!'?'#ffd23f':'#ff3355',10,'center');
+  }
+};
+
+/* ===================================================================
+   GAME 3 — SPOT THE LIZARD
+   =================================================================== */
+var SKIN=['#f1c7a3','#d9a37a','#a9724c','#7a4a2c','#f5d6c0','#c48a5c'];
+var HAIR=['#2a1a10','#6b4423','#d8b35a','#111','#8a8a8a','#b5462a'];
+var NAMES=['GREG NAP','ERIN MAVIS','RON LASER','BLAKE TARTER','SAM DURISCH','JIMMY DOORBELL'];
+var Lizard={id:'lizard',
+  slots:function(){var a=[];for(var r=0;r<3;r++)for(var q=0;q<3;q++)a.push({x:30+q*95,y:38+r*64,w:70,h:50});return a},
+  reset:function(){this.win=this.slots().map(function(w){w.o=null;return w});this.lives=3;this.sp=.6;this.msg='';this.mt=0;this.fx=[]},
+  pop:function(){
+    var free=this.win.filter(function(w){return !w.o});if(!free.length)return;
+    var w=free[Math.floor(Math.random()*free.length)],lvl=this.sh.score;
+    w.o={liz:Math.random()<.45,t:0,life:Math.max(.95,2-lvl*.05),skin:SKIN[Math.floor(Math.random()*SKIN.length)],hair:HAIR[Math.floor(Math.random()*HAIR.length)],hat:Math.random()<.35,ph:Math.random()*.4,name:NAMES[Math.floor(Math.random()*NAMES.length)]};
+  },
+  down:function(x,y){
+    var s=this.sh;
+    for(var i=0;i<this.win.length;i++){var w=this.win[i];
+      if(w.o&&x>=w.x-4&&x<=w.x+w.w+4&&y>=w.y-4&&y<=w.y+w.h+4){
+        if(w.o.liz){s.setScore(s.score+1);beep(880,.06);beep(1320,.08);this.fx.push({x:w.x+w.w/2,y:w.y+w.h/2,t:.4,c:'#39ff14'});this.say('GOTCHA!',.6)}
+        else{this.lives--;beep(150,.3,'sawtooth',.07,-50);this.fx.push({x:w.x+w.w/2,y:w.y+w.h/2,t:.4,c:'#ff3355'});this.say('THAT WAS '+w.o.name+'. HUMAN!',1.4)}
+        w.o=null;break;
+      }
+    }
+  },
+  say:function(m,t){this.msg=m;this.mt=t},
+  update:function(dt){
+    var s=this.sh;
+    if(this.lives<=0){s.end('THE LIZARDS NOW RUN THE PTA.<br>BAKE SALE IS ALL CRICKETS.');return}
+    this.sp-=dt;if(this.sp<=0){this.pop();this.sp=Math.max(.35,.85-s.score*.02)}
+    for(var i=0;i<this.win.length;i++){var o=this.win[i].o;if(!o)continue;o.t+=dt;
+      if(o.t>o.life){if(o.liz){this.lives--;beep(200,.2,'square',.05,-80);this.say('ONE GOT AWAY!',1)}this.win[i].o=null}}
+    if(this.mt>0)this.mt-=dt;
+    this.fx.forEach(function(f){f.t-=dt});this.fx=this.fx.filter(function(f){return f.t>0});
+  },
+  face:function(c,w,o){
+    var cx=w.x+w.w/2,cy=w.y+w.h-2,rise=Math.min(1,o.t/.12),drop=o.t>o.life-.12?(o.life-o.t)/.12:1,k=Math.max(0,Math.min(rise,drop));
+    c.save();c.beginPath();c.rect(w.x,w.y,w.w,w.h);c.clip();c.translate(0,(1-k)*40);
+    c.fillStyle='#333a55';c.fillRect(cx-16,cy-8,32,12);
+    c.fillStyle=o.skin;c.beginPath();c.ellipse(cx,cy-20,13,15,0,0,7);c.fill();
+    c.fillStyle=o.hair;
+    if(o.hat){c.fillStyle='#2a3a8a';c.fillRect(cx-14,cy-36,28,8);c.fillRect(cx-16,cy-30,32,3)}
+    else{c.beginPath();c.ellipse(cx,cy-32,13,6,0,Math.PI,0);c.fill();c.fillRect(cx-13,cy-33,26,4)}
+    var t=o.t+o.ph,ey=cy-22;
+    if(o.liz){
+      var cyc=(t%.6),side=cyc<.2;
+      c.fillStyle='#ffd400';c.fillRect(cx-8,ey-3,6,6);c.fillRect(cx+2,ey-3,6,6);
+      c.fillStyle='#000';c.fillRect(cx-6,ey-3,1.6,6);c.fillRect(cx+4.4,ey-3,1.6,6);
+      if(side){var p=cyc/.2,lw=6*(p<.5?p*2:(1-p)*2);c.fillStyle='#4caf50';c.fillRect(cx-8,ey-3,lw,6);c.fillRect(cx+2,ey-3,lw,6);
+        c.fillStyle='#e0245e';c.fillRect(cx-1,cy-12,2,5);c.fillRect(cx-2,cy-8,1,2);c.fillRect(cx+1,cy-8,1,2)}
+      else{c.fillStyle='#5a2a1a';c.fillRect(cx-4,cy-12,8,1.5)}
+    }else{
+      var bl=(t%1.4)<.12;c.fillStyle='#fff';
+      if(bl){c.fillStyle='#3a2a1a';c.fillRect(cx-8,ey,6,1.5);c.fillRect(cx+2,ey,6,1.5)}
+      else{c.fillRect(cx-8,ey-3,6,6);c.fillRect(cx+2,ey-3,6,6);c.fillStyle='#2a3f8a';c.fillRect(cx-6,ey-1,3,3);c.fillRect(cx+4,ey-1,3,3)}
+      c.fillStyle='#7a2a2a';c.fillRect(cx-4,cy-12,8,1.5);c.fillRect(cx-5,cy-13,1,1);c.fillRect(cx+4,cy-13,1,1);
+    }
+    c.restore();
+  },
+  draw:function(c){
+    c.fillStyle='#0a0f1e';c.fillRect(0,0,W,H);
+    c.fillStyle='#3b2a3e';c.fillRect(10,24,W-20,H-24);
+    c.fillStyle='#2e2031';for(var y=28;y<H;y+=8)c.fillRect(10,y,W-20,1);
+    c.fillStyle='#5a1e2a';c.beginPath();c.moveTo(0,26);c.lineTo(W/2,2);c.lineTo(W,26);c.fill();
+    text(c,'CRASH LAND APARTMENTS',W/2,20,'#ffd23f',7,'center');
+    for(var i=0;i<this.win.length;i++){var w=this.win[i];
+      c.fillStyle='#1a1408';c.fillRect(w.x-3,w.y-3,w.w+6,w.h+6);
+      c.fillStyle=w.o?'#f7d27a':'#20263a';c.fillRect(w.x,w.y,w.w,w.h);
+      if(w.o)this.face(c,w,w.o);
+      c.fillStyle='#1a1408';c.fillRect(w.x+w.w/2-1,w.y,2,w.h);
+      c.fillStyle='#6a4a2a';c.fillRect(w.x-5,w.y+w.h+2,w.w+10,3);
+    }
+    this.fx.forEach(function(f){c.strokeStyle=f.c;c.lineWidth=2;c.beginPath();c.arc(f.x,f.y,(1-f.t/.4)*30+6,0,7);c.stroke()});
+    var hs='';for(var j=0;j<3;j++)hs+=j<this.lives?'♥':'·';
+    c.font='12px sans-serif';c.textAlign='right';c.fillStyle='#ff4fd8';c.fillText(hs,W-14,H-6);
+    if(this.mt>0){c.fillStyle='rgba(0,0,0,.75)';c.fillRect(0,H/2-12,W,20);text(c,this.msg,W/2,H/2+2,this.msg==='GOTCHA!'?'#39ff14':'#ff3355',8,'center')}
+  }
+};
+
+/* ===================================================================
+   GAME 4 — NOTHING TO SEE HERE (dodge the Men in Black)
+   =================================================================== */
+var Dodge={id:'dodge',
+  reset:function(){this.ax=W/2;this.ag=[];this.ore=[];this.sp=.8;this.osp=2.5;this.t=0;this.bonus=0;this.flash=0;this.nf=rnd(6,9);this.dead=0;this.lamp=0},
+  update:function(dt){
+    var s=this.sh;
+    if(this.dead){this.dead-=dt;if(this.dead<=0)s.end('MEMORY WIPED.<br>YOU NOW BELIEVE YOU ARE A DENTIST IN OHIO.');return}
+    this.t+=dt;s.setScore(Math.floor(this.t*10)+this.bonus);
+    this.ax+=(Math.max(10,Math.min(W-10,s.px))-this.ax)*Math.min(1,dt*12);
+    this.sp-=dt;if(this.sp<=0){this.sp=Math.max(.22,.85-this.t*.022);this.ag.push({x:rnd(10,W-10),y:-26,v:rnd(70,110)+this.t*3,sw:rnd(-20,20)})}
+    this.osp-=dt;if(this.osp<=0){this.osp=rnd(2,3.5);this.ore.push({x:rnd(14,W-14),y:-10,v:55})}
+    this.nf-=dt;if(this.nf<=0){this.nf=rnd(6,10);this.flash=.45;beep(1800,.25,'sine',.04,-1200)}
+    if(this.flash>0)this.flash-=dt;
+    var ax=this.ax,ay=206,self=this;
+    this.ag.forEach(function(a){a.y+=a.v*dt;a.x+=a.sw*dt;if(a.x<8||a.x>W-8)a.sw*=-1;
+      if(Math.abs(a.x-ax)<11&&Math.abs((a.y+11)-(ay+5))<16){self.dead=1;beep(110,.6,'sawtooth',.08,-70)}});
+    this.ore.forEach(function(o){o.y+=o.v*dt;if(Math.abs(o.x-ax)<12&&Math.abs(o.y-(ay+4))<14){o.got=1;self.bonus+=50;beep(1200,.06);beep(1600,.08)}});
+    this.ag=this.ag.filter(function(a){return a.y<H+30});this.ore=this.ore.filter(function(o){return !o.got&&o.y<H+10});
+  },
+  agent:function(c,a){
+    var x=Math.round(a.x),y=Math.round(a.y);
+    c.fillStyle='#111';c.fillRect(x-6,y+8,12,12);c.fillRect(x-6,y+20,4,6);c.fillRect(x+2,y+20,4,6);
+    c.fillStyle='#fff';c.beginPath();c.moveTo(x-3,y+8);c.lineTo(x+3,y+8);c.lineTo(x,y+14);c.fill();
+    c.fillStyle='#000';c.fillRect(x-1,y+9,2,6);
+    c.fillStyle='#e0b48a';c.fillRect(x-4,y,8,8);
+    c.fillStyle='#000';c.fillRect(x-5,y+2,10,2);
+    c.fillStyle='#111';c.fillRect(x-6,y-1,12,2);c.fillRect(x-4,y-4,8,3);
+  },
+  draw:function(c){
+    c.fillStyle='#14161b';c.fillRect(0,0,W,H);
+    c.fillStyle='#ffd23f';var off=(this.t*60)%40;for(var y=-40+off;y<H;y+=40){c.fillRect(W/2-1,y,2,20)}
+    c.fillStyle='#2a2d34';for(var i=0;i<5;i++){c.fillRect(i*80+18,0,2,H)}
+    for(var j=0;j<2;j++){var lx=j?W-24:24,g=c.createRadialGradient(lx,60,2,lx,60,60);g.addColorStop(0,'rgba(255,230,150,.25)');g.addColorStop(1,'rgba(255,230,150,0)');c.fillStyle=g;c.fillRect(lx-60,0,120,130)}
+    var self=this;
+    this.ore.forEach(function(o){c.save();c.translate(o.x,o.y);c.rotate(performance.now()/300);c.fillStyle='#ff4fd8';c.shadowColor='#ff4fd8';c.shadowBlur=8;c.beginPath();c.moveTo(0,-6);c.lineTo(5,0);c.lineTo(0,6);c.lineTo(-5,0);c.fill();c.restore()});
+    this.ag.forEach(function(a){self.agent(c,a)});
+    var x=Math.round(this.ax),y=206;
+    if(!this.dead||Math.floor(this.dead*12)%2){
+      c.fillStyle='#39ff14';c.fillRect(x-3,y+8,6,8);c.fillRect(x-5,y+10,2,5);c.fillRect(x+3,y+10,2,5);c.fillRect(x-3,y+16,2,4);c.fillRect(x+1,y+16,2,4);
+      c.beginPath();c.ellipse(x,y+2,8,7,0,0,7);c.fill();
+      c.fillStyle='#000';c.beginPath();c.ellipse(x-3.5,y+2,2.6,3.6,-.5,0,7);c.fill();c.beginPath();c.ellipse(x+3.5,y+2,2.6,3.6,.5,0,7);c.fill();
+    }
+    if(this.flash>0){c.fillStyle='rgba(255,255,255,'+Math.min(1,this.flash*2.4)+')';c.fillRect(0,0,W,H);text(c,'*FLASH*',W/2,H/2,'#000',12,'center')}
+    if(this.dead)text(c,'BUSTED',W/2,H/2,'#ff3355',14,'center');
+  }
+};
+
+/* ===================================================================
+   GAME 5 — PHONE HOME (repeat the signal)
+   =================================================================== */
+var PADS=[{x:62,y:30,c:'#39ff14',d:'#0b3a06',f:392},{x:166,y:30,c:'#38f2ff',d:'#073a40',f:523},{x:62,y:122,c:'#ff4fd8',d:'#40103a',f:659},{x:166,y:122,c:'#ffd23f',d:'#40350a',f:784}];
+var Simon={id:'simon',
+  reset:function(){this.seq=[Math.floor(Math.random()*4)];this.ph='wait';this.tm=.9;this.i=0;this.lit=-1;this.lt=0;this.msg='LISTEN...'},
+  light:function(p,d){this.lit=p;this.lt=d;beep(PADS[p].f,d*.9,'square',.05)},
+  down:function(x,y){
+    if(this.ph!=='in')return;
+    for(var p=0;p<4;p++){var P=PADS[p];if(x>=P.x&&x<=P.x+92&&y>=P.y&&y<=P.y+82){
+      this.light(p,.22);
+      if(p===this.seq[this.i]){this.i++;
+        if(this.i===this.seq.length){this.sh.setScore(this.seq.length);this.seq.push(Math.floor(Math.random()*4));this.ph='wait';this.tm=.9;this.msg='SIGNAL RECEIVED'}}
+      else{this.ph='over';this.lit=-1;beep(110,.7,'sawtooth',.08,-40);var s=this.sh;setTimeout(function(){s.end('THE MOTHERSHIP HUNG UP.<br>LONG DISTANCE IS EXPENSIVE.')},350)}
+      return}}
+  },
+  update:function(dt){
+    if(this.lt>0){this.lt-=dt;if(this.lt<=0)this.lit=-1}
+    var spd=Math.max(.28,.62-this.seq.length*.03);
+    if(this.ph==='wait'){this.tm-=dt;if(this.tm<=0){this.ph='show';this.i=0;this.tm=.15;this.msg='LISTEN...'}}
+    else if(this.ph==='show'){this.tm-=dt;if(this.tm<=0){
+      if(this.i<this.seq.length){this.light(this.seq[this.i],spd*.7);this.i++;this.tm=spd}
+      else{this.ph='in';this.i=0;this.msg='YOUR TURN'}}}
+  },
+  draw:function(c){
+    c.fillStyle='#03060a';c.fillRect(0,0,W,H);
+    var t=performance.now()/1000;c.strokeStyle='rgba(57,255,20,.12)';
+    for(var r=1;r<6;r++){c.beginPath();c.arc(W/2,H/2,r*34,0,7);c.stroke()}
+    c.strokeStyle='rgba(57,255,20,.35)';c.beginPath();c.moveTo(W/2,H/2);c.lineTo(W/2+Math.cos(t*2)*170,H/2+Math.sin(t*2)*170);c.stroke();
+    for(var p=0;p<4;p++){var P=PADS[p],on=this.lit===p;
+      c.save();if(on){c.shadowColor=P.c;c.shadowBlur=24}
+      c.fillStyle=on?P.c:P.d;rr(c,P.x,P.y,92,82,12);c.fill();c.restore();
+      c.strokeStyle=P.c;c.lineWidth=1.5;rr(c,P.x+.5,P.y+.5,91,81,12);c.stroke();}
+    c.fillStyle='#03060a';c.beginPath();c.arc(W/2+1,H/2+3,24,0,7);c.fill();
+    c.strokeStyle='#39ff14';c.lineWidth=1.5;c.beginPath();c.arc(W/2+1,H/2+3,24,0,7);c.stroke();
+    c.fillStyle='#39ff14';c.fillRect(W/2,H/2-6,2,16);c.beginPath();c.arc(W/2+1,H/2-7,3,0,7);c.fill();
+    c.strokeStyle='rgba(57,255,20,'+(.5+.5*Math.sin(t*6))+')';c.beginPath();c.arc(W/2+1,H/2-7,8,-2.4,-.7);c.stroke();
+    text(c,this.msg,W/2,226,this.ph==='in'?'#ffd23f':'#39ff14',8,'center');
+    text(c,'LEN '+this.seq.length,6,14,'#39ff14',7);
+  }
+};
+
+/* ---------- boot all machines ---------- */
+var games={lander:Lander,cows:Cows,lizard:Lizard,dodge:Dodge,simon:Simon};
+function boot(){document.querySelectorAll('.game').forEach(function(el){new Shell(el,games[el.dataset.game])})}
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(boot)}else{boot()}
+})();
+</script>
+</body>
+</html>
