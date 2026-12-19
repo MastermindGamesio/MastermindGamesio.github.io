@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fuzzy Brawlers — The Plushest Fight League on Earth</title>
+<meta name="description" content="Fuzzy Brawlers: 1v1 online teddy bear fighting for iOS and Android. Meet the roster, try the controls, punch the practice bear, and run a tournament.">
+<meta name="theme-color" content="#24122b">
+<link rel="icon" href="images/fuzzybrawlers-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Bangers&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<script>
+/* ---------- roster + bear drawing (needed early for image fallbacks) ---------- */
+var ROSTER=[
+  {n:'STATIC',c:'#9aa3b5',l:'#e3e7ef',p:6,s:8,f:7,bio:'Rubbed on a carpet in 1998 and never fully discharged. Hugs hurt.'},
+  {n:'BLAZE', c:'#ff6a3d',l:'#ffd3b8',p:8,s:7,f:4,bio:'Won as a carnival prize. Has not forgiven the carnival.'},
+  {n:'VENOM', c:'#5fbf4a',l:'#d8f5cb',p:7,s:6,f:5,bio:'Smells faintly of basement. Uses this to his advantage.'},
+  {n:'VOLT',  c:'#f5c400',l:'#fff1b0',p:5,s:9,f:5,bio:'Ate a 9-volt battery on a dare. Wants another one.'},
+  {n:'FROST', c:'#6fcff7',l:'#e0f6ff',p:6,s:5,f:9,bio:'Lived in a freezer as a joke. The joke was not on him.'},
+  {n:'BRUISE',c:'#8a5cc9',l:'#e4d6f7',p:9,s:4,f:6,bio:'Purple since birth. Says it\u2019s from fighting. Nobody argues.'},
+  {n:'HAVOC', c:'#b3263a',l:'#f7c9cf',p:9,s:6,f:3,bio:'Banned from three daycares. Allegedly.'},
+  {n:'RAZOR', c:'#3d4350',l:'#c9ccd3',p:7,s:9,f:4,bio:'Button eyes, steel heart, one loose thread nobody dares pull.'}
+];
+function findBear(n){for(var i=0;i<ROSTER.length;i++)if(ROSTER[i].n===n)return ROSTER[i];return ROSTER[0]}
+function btn(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="9" fill="#1d1418"/><circle cx="'+(x-2.5)+'" cy="'+(y-2.5)+'" r="1.4" fill="#5a4a50"/><circle cx="'+(x+2.5)+'" cy="'+(y-2.5)+'" r="1.4" fill="#5a4a50"/><circle cx="'+(x-2.5)+'" cy="'+(y+2.5)+'" r="1.4" fill="#5a4a50"/><circle cx="'+(x+2.5)+'" cy="'+(y+2.5)+'" r="1.4" fill="#5a4a50"/>'}
+function bearSVG(b,o){
+  o=o||{};var c=b.c,l=b.l,s='';
+  s+='<svg class="bear" viewBox="0 0 200 220" aria-hidden="true"><g filter="url(#fuzz)">';
+  s+='<ellipse cx="62" cy="200" rx="22" ry="14" fill="'+c+'"/><ellipse cx="138" cy="200" rx="22" ry="14" fill="'+c+'"/>';
+  s+='<ellipse cx="62" cy="203" rx="12" ry="7" fill="'+l+'"/><ellipse cx="138" cy="203" rx="12" ry="7" fill="'+l+'"/>';
+  s+='<ellipse cx="44" cy="158" rx="17" ry="27" transform="rotate(25 44 158)" fill="'+c+'"/>';
+  s+='<ellipse cx="156" cy="158" rx="17" ry="27" transform="rotate(-25 156 158)" fill="'+c+'"/>';
+  s+='<ellipse cx="100" cy="168" rx="52" ry="42" fill="'+c+'"/><ellipse cx="100" cy="172" rx="31" ry="26" fill="'+l+'"/>';
+  s+='<circle cx="52" cy="48" r="24" fill="'+c+'"/><circle cx="148" cy="48" r="24" fill="'+c+'"/>';
+  s+='<circle cx="52" cy="48" r="12" fill="'+l+'"/><circle cx="148" cy="48" r="12" fill="'+l+'"/>';
+  s+='<circle cx="100" cy="90" r="56" fill="'+c+'"/></g>';
+  s+='<path d="M100 36 V58" stroke="rgba(0,0,0,.28)" stroke-width="2" stroke-dasharray="4 4"/>';
+  s+='<ellipse cx="100" cy="114" rx="27" ry="20" fill="'+l+'"/>';
+  if(o.acc)s+='<g class="acc mask"><path d="M50 92 Q100 44 150 92 Q152 108 126 108 L100 99 L74 108 Q48 108 50 92Z" fill="#e8243c"/><circle cx="78" cy="86" r="14" fill="none" stroke="#fff" stroke-width="3"/><circle cx="122" cy="86" r="14" fill="none" stroke="#fff" stroke-width="3"/><path d="M100 50 L106 64 L100 76 L94 64Z" fill="#ffd23f"/></g>';
+  s+=btn(78,86)+btn(122,86);
+  s+='<ellipse cx="100" cy="104" rx="10" ry="7" fill="#2a1a20"/><path d="M100 111 V120 M100 120 Q90 128 84 121 M100 120 Q110 128 116 121" stroke="#2a1a20" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
+  if(o.tears){s+='<g stroke="#2a1a20" stroke-width="2.5" stroke-linecap="round"><path d="M128 140 l10 10 M138 140 l-10 10"/><path d="M64 70 l8 8 M72 70 l-8 8"/></g><g fill="#fffaf0"><circle cx="150" cy="138" r="6"/><circle cx="158" cy="132" r="4"/><circle cx="146" cy="128" r="3.5"/></g>';}
+  if(o.acc){
+    s+='<g class="acc shades"><rect x="60" y="76" width="34" height="20" rx="7" fill="#111"/><rect x="106" y="76" width="34" height="20" rx="7" fill="#111"/><rect x="92" y="82" width="16" height="4" fill="#111"/><rect x="64" y="79" width="10" height="4" rx="2" fill="#fff" opacity=".5"/></g>';
+    s+='<g class="acc hat"><rect x="58" y="34" width="84" height="9" rx="3" fill="#1b1b1f"/><rect x="72" y="-6" width="56" height="44" rx="4" fill="#1b1b1f"/><rect x="72" y="26" width="56" height="7" fill="#e8243c"/></g>';
+    s+='<g class="acc crown"><path d="M64 40 L64 6 L82 24 L100 0 L118 24 L136 6 L136 40Z" fill="#ffd23f" stroke="#c99400" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="28" r="5" fill="#e8243c"/><circle cx="78" cy="31" r="3.5" fill="#38c6ff"/><circle cx="122" cy="31" r="3.5" fill="#38c6ff"/></g>';
+    s+='<g class="acc knux"><g transform="translate(150 172)"><rect x="-4" y="-16" width="30" height="34" rx="9" fill="#d9a520" stroke="#8a6410" stroke-width="2"/><g fill="#fff3c4" opacity=".7"><circle cx="11" cy="-8" r="3"/><circle cx="11" cy="1" r="3"/><circle cx="11" cy="10" r="3"/></g></g></g>';
+  }
+  return s+'</svg>';
+}
+function miniHead(b){
+  return '<svg class="mini" viewBox="0 0 120 110" aria-hidden="true"><g filter="url(#fuzz)"><circle cx="26" cy="30" r="18" fill="'+b.c+'"/><circle cx="94" cy="30" r="18" fill="'+b.c+'"/><circle cx="60" cy="62" r="42" fill="'+b.c+'"/></g><circle cx="26" cy="30" r="9" fill="'+b.l+'"/><circle cx="94" cy="30" r="9" fill="'+b.l+'"/><ellipse cx="60" cy="80" rx="20" ry="15" fill="'+b.l+'"/><circle cx="44" cy="58" r="7" fill="#1d1418"/><circle cx="76" cy="58" r="7" fill="#1d1418"/><ellipse cx="60" cy="73" rx="7" ry="5" fill="#2a1a20"/></svg>';
+}
+function ph(img){
+  var d=document.createElement('div');
+  d.className='ph '+(img.dataset.ph||'');
+  d.innerHTML='<span>'+(img.dataset.label||'IMAGE')+'</span><code>'+img.getAttribute('src')+'</code>';
+  img.replaceWith(d);
+}
+function bearFallback(img){
+  var d=document.createElement('div');d.className='art-svg';d.innerHTML=bearSVG(findBear(img.dataset.bear));img.replaceWith(d);
+}
+</script>
+<style>
+:root{
+  --bg:#24122b; --bg2:#2e1736; --cream:#fff4e6; --ink:#3a2230; --pink:#ff6fae; --pink2:#ff9cc9;
+  --yellow:#ffd23f; --sky:#6fcff7; --mint:#7be0b0; --red:#e8243c; --txt:#f7e8f0; --dim:#c7a9bb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font:600 18px/1.6 Nunito,system-ui,sans-serif;overflow-x:hidden;
+  background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.5px),radial-gradient(rgba(0,0,0,.18) 1px,transparent 1.5px);background-size:6px 6px,9px 9px;background-position:0 0,3px 4px}
+a{color:var(--pink2)}
+button{font-family:inherit}
+[hidden]{display:none!important}
+.hidden-defs{position:absolute;width:0;height:0}
+
+/* placeholders */
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--dim);border:3px dashed rgba(255,255,255,.25);border-radius:18px;padding:10px}
+.ph span{font:20px "Luckiest Guy",cursive;color:var(--yellow);letter-spacing:.04em}
+.ph code{font:12px ui-monospace,Menlo,monospace}
+.ph.logo{width:150px;height:150px;border-radius:50%}
+.ph.shot{position:absolute;inset:0;border:0;border-radius:0;background:repeating-linear-gradient(45deg,#3a1d44 0 14px,#43224f 14px 28px)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:rgba(36,18,43,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:3px dashed rgba(255,156,201,.35)}
+.nav a,.nav button{font:15px "Luckiest Guy",cursive;letter-spacing:.06em;color:var(--txt);text-decoration:none;background:none;border:0;cursor:pointer}
+.nav .mid{font:15px "Luckiest Guy",cursive;color:var(--pink);letter-spacing:.06em}
+
+/* hero */
+.hero{position:relative;min-height:94svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:50px 18px 40px;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(60% 45% at 50% 40%,rgba(255,111,174,.28),transparent 70%),radial-gradient(40% 35% at 50% 100%,rgba(111,207,247,.18),transparent 70%)}
+.ropes{position:absolute;left:-5%;right:-5%;bottom:3%;z-index:-1;display:flex;flex-direction:column;gap:22px;transform:perspective(500px) rotateX(18deg)}
+.ropes i{height:9px;border-radius:9px;background:linear-gradient(180deg,#ff9cc9,#d9467f);box-shadow:0 6px 10px rgba(0,0,0,.35)}
+.ropes i:nth-child(2){background:linear-gradient(180deg,#fff,#cfc0c8)}
+.ropes i:nth-child(3){background:linear-gradient(180deg,#8fe0ff,#3b9ccf)}
+.presents{font:16px "Luckiest Guy",cursive;letter-spacing:.14em;color:var(--sky);margin-bottom:12px}
+.logo{width:150px;height:150px;object-fit:contain;margin-bottom:8px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45))}
+.faceoff{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:6px 0 -6px}
+.faceoff .bear{width:min(150px,34vw);height:auto;filter:drop-shadow(0 12px 14px rgba(0,0,0,.45))}
+.faceoff .l{animation:bobL 1.4s ease-in-out infinite}
+.faceoff .r{transform:scaleX(-1);animation:bobR 1.4s ease-in-out infinite .7s}
+@keyframes bobL{50%{transform:translateY(-8px) rotate(-4deg)}}
+@keyframes bobR{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-8px) rotate(-4deg)}}
+.vs{font:clamp(34px,8vw,58px) Bangers,cursive;color:var(--yellow);-webkit-text-stroke:2px #6b2a00;text-shadow:4px 4px 0 #6b2a00;align-self:center;transform:rotate(-8deg);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:rotate(-8deg) scale(1.15)}}
+h1{font:clamp(3rem,13vw,7.5rem)/.9 "Luckiest Guy",cursive;color:var(--cream);letter-spacing:.02em;
+  text-shadow:0 5px 0 var(--pink),0 10px 0 #7a1f4a,0 18px 26px rgba(0,0,0,.45)}
+h1 span{color:var(--yellow)}
+.tagline{margin-top:24px;font:800 clamp(19px,3vw,24px)/1.35 Nunito,sans-serif;max-width:640px}
+.sub{margin-top:8px;color:var(--dim)}
+
+/* ticker */
+.ticker{overflow:hidden;white-space:nowrap;background:var(--yellow);color:#3a1a00;border-block:4px solid #3a1a00;padding:8px 0}
+.ticker div{display:inline-block;padding-left:100%;animation:tick 55s linear infinite;font:20px Bangers,cursive;letter-spacing:.06em}
+@keyframes tick{to{transform:translateX(-100%)}}
+
+/* felt patches */
+.wrap{max-width:1140px;margin:0 auto;padding:0 18px}
+.patch{position:relative;background:var(--cream);color:var(--ink);border-radius:24px;box-shadow:0 14px 0 rgba(0,0,0,.22),0 24px 40px rgba(0,0,0,.35)}
+.patch::before{content:"";position:absolute;inset:9px;border:3px dashed rgba(58,34,48,.28);border-radius:17px;pointer-events:none}
+.desk{max-width:760px;margin:70px auto 0;padding:30px 34px}
+.desk h2{font:22px "Luckiest Guy",cursive;color:#c2185b;letter-spacing:.04em;margin-bottom:8px}
+.desk p+p{margin-top:10px}
+.desk .sig{margin-top:12px;font:800 16px Nunito,sans-serif;color:#7a5a6a}
+h2.sec{font:clamp(34px,7vw,60px)/1 "Luckiest Guy",cursive;text-align:center;margin:84px 0 8px;color:var(--cream);text-shadow:0 4px 0 var(--pink),0 8px 0 #7a1f4a}
+p.secsub{text-align:center;color:var(--dim);margin-bottom:34px}
+
+/* replay (screenshots) */
+.replays{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.replay{background:#16091b;border-radius:20px;padding:10px;box-shadow:0 0 0 4px #4a2654,0 18px 30px rgba(0,0,0,.4)}
+.replay .scr{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.replay img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.replay .tag{position:absolute;top:8px;left:8px;z-index:2;font:16px Bangers,cursive;letter-spacing:.08em;background:var(--red);color:#fff;padding:2px 10px;border-radius:6px;transform:rotate(-4deg)}
+.replay p{text-align:center;font:18px "Luckiest Guy",cursive;color:var(--yellow);padding-top:8px;letter-spacing:.04em}
+
+/* chapters */
+.chapter{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center;padding:70px 0;border-bottom:3px dashed rgba(255,156,201,.18)}
+.chapter.flip .copy{order:2}
+.round{display:inline-block;font:16px Bangers,cursive;letter-spacing:.12em;background:var(--pink);color:#fff;padding:3px 12px;border-radius:999px;transform:rotate(-2deg)}
+.chapter h3{font:clamp(32px,5vw,48px)/1 "Luckiest Guy",cursive;color:var(--cream);margin:14px 0 16px;text-shadow:0 4px 0 #7a1f4a}
+.chapter p+p{margin-top:12px}
+.chapter em{font-style:normal;color:var(--yellow)}
+.rule{margin-top:16px;padding:12px 16px;border-radius:14px;background:rgba(255,111,174,.12);border:2px dashed rgba(255,111,174,.45);color:var(--pink2)}
+
+/* toy frame */
+.toy{position:relative;background:linear-gradient(180deg,#ff8dbf,#f2639f);border-radius:28px;padding:16px;box-shadow:0 14px 0 #9c2f62,0 26px 40px rgba(0,0,0,.4)}
+.toy::before{content:"";position:absolute;inset:8px;border:3px dashed rgba(255,255,255,.55);border-radius:21px;pointer-events:none}
+.toy-title{position:relative;display:flex;justify-content:space-between;align-items:center;font:20px "Luckiest Guy",cursive;color:#fff;letter-spacing:.04em;padding:4px 10px 12px;text-shadow:0 2px 0 #9c2f62}
+.toy-title small{font:800 13px Nunito,sans-serif;opacity:.9;text-shadow:none}
+.toy-body{position:relative;background:var(--cream);color:var(--ink);border-radius:18px;overflow:hidden}
+.big-btn{display:block;width:100%;margin-top:14px;position:relative;font:22px "Luckiest Guy",cursive;letter-spacing:.04em;color:#3a1a00;background:var(--yellow);border:0;border-radius:16px;padding:14px;cursor:pointer;box-shadow:0 6px 0 #c99400;transition:transform .08s}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c99400}
+.big-btn:disabled{opacity:.6;cursor:default}
+
+/* toy 1: announcer */
+.ring-card{padding:22px 22px 24px;min-height:300px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.ring-card .vsrow{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px}
+.ring-card .mini{width:74px;height:68px}
+.ring-card .vsrow b{font:30px Bangers,cursive;color:var(--red)}
+.ring-card p{font:800 17px/1.5 Nunito,sans-serif}
+.ring-card .nm{font:24px "Luckiest Guy",cursive;letter-spacing:.04em}
+.ring-card .wait{color:#8a6a7a}
+
+/* roster */
+.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{perspective:900px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card-in{position:relative;aspect-ratio:3/4;transition:transform .6s cubic-bezier(.2,.9,.2,1);transform-style:preserve-3d}
+.card.flipped .card-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.front{background:radial-gradient(circle at 50% 35%,var(--l),var(--c) 75%);display:flex;flex-direction:column}
+.front .num{position:absolute;top:10px;left:12px;font:18px Bangers,cursive;color:rgba(0,0,0,.45);letter-spacing:.06em;z-index:2}
+.front .art{flex:1;display:flex;align-items:center;justify-content:center;padding:14px 10px 0;min-height:0}
+.front .art img{max-width:100%;max-height:100%;object-fit:contain}
+.front .art-svg{width:88%;height:100%;display:flex;align-items:center;justify-content:center}
+.front .art-svg .bear{width:100%;height:100%}
+.front .name{font:clamp(18px,2.4vw,26px) "Luckiest Guy",cursive;color:#fff;text-align:center;padding:8px 6px 12px;background:rgba(0,0,0,.32);letter-spacing:.06em}
+.back{transform:rotateY(180deg);background:var(--cream);color:var(--ink);padding:16px 16px;display:flex;flex-direction:column;gap:8px;border:5px solid var(--c)}
+.back h4{font:24px "Luckiest Guy",cursive;color:var(--c);letter-spacing:.04em;-webkit-text-stroke:1px rgba(0,0,0,.25)}
+.stat{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px;font:900 11px Nunito,sans-serif;letter-spacing:.08em}
+.stat i{display:block;height:10px;border-radius:6px;background:#ead9e2;overflow:hidden;position:relative}
+.stat i::after{content:"";position:absolute;inset:0;width:var(--v);background:var(--c);border-radius:6px}
+.back p{font:700 14px/1.4 Nunito,sans-serif;margin-top:auto}
+.back small{font:800 11px Nunito,sans-serif;color:#9a7a8a;text-align:center}
+
+/* toy 2: controls */
+.phone{position:relative;aspect-ratio:4/3;background:linear-gradient(180deg,#bfe9ff,#fff1f7 68%,#f2d7b8 68%);border-radius:18px;touch-action:none;user-select:none;-webkit-user-select:none}
+.phone .pad{position:absolute;width:20%;aspect-ratio:1;border-radius:50%;background:rgba(58,34,48,.16);border:3px solid rgba(58,34,48,.35);touch-action:none;cursor:grab;display:grid;place-items:center;font:12px "Luckiest Guy",cursive;color:rgba(58,34,48,.6);letter-spacing:.06em;transition:background .15s}
+.phone .pad.on{background:rgba(255,111,174,.45);border-color:#c2185b;color:#7a1f4a}
+.phone .ul{left:4%;top:36%}.phone .ur{right:4%;top:36%}
+.phone .ll{left:3%;bottom:5%}.phone .lr{right:3%;bottom:5%}
+.phone .me{position:absolute;left:50%;bottom:5%;width:34%;transform:translateX(-50%)}
+.phone .me .bear{width:100%;height:auto;display:block}
+.phone .move{position:absolute;left:0;right:0;top:7%;text-align:center;font:clamp(20px,3.4vw,30px) Bangers,cursive;letter-spacing:.06em;color:var(--red);text-shadow:2px 2px 0 #fff}
+.phone .stam{position:absolute;left:30%;right:30%;top:22%;height:10px;border-radius:6px;background:rgba(58,34,48,.2);overflow:hidden}
+.phone .stam i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7be0b0,#ffd23f);transition:width .15s}
+.phone .stl{position:absolute;left:0;right:0;top:calc(22% + 13px);text-align:center;font:900 10px Nunito,sans-serif;letter-spacing:.14em;color:rgba(58,34,48,.6)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:14px 16px 16px;font:700 14px/1.35 Nunito,sans-serif}
+.legend b{color:#c2185b}
+
+/* toy 3: practice bear */
+.bagwrap{position:relative;aspect-ratio:4/3}
+.bagwrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+
+/* toy 4: shop */
+.shop-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:3px dashed rgba(58,34,48,.18)}
+.coins{font:22px "Luckiest Guy",cursive;color:#b07800}
+.unlock{font:15px "Luckiest Guy",cursive;letter-spacing:.04em;color:#fff;background:var(--red);border:0;border-radius:12px;padding:8px 12px;cursor:pointer;box-shadow:0 4px 0 #8f1022}
+.unlock:active{transform:translateY(3px);box-shadow:0 1px 0 #8f1022}
+.unlock:disabled{background:#7be0b0;color:#14462e;box-shadow:0 4px 0 #3ea877;cursor:default}
+.dress{position:relative;height:250px;display:flex;justify-content:center;align-items:flex-end;padding-top:16px;background:radial-gradient(circle at 50% 85%,rgba(255,111,174,.25),transparent 60%)}
+.dress .bear{height:230px;width:auto;overflow:visible}
+.dress .acc{display:none}
+.dress.w-hat .acc.hat,.dress.w-mask .acc.mask,.dress.w-shades .acc.shades,.dress.w-crown .acc.crown,.dress.w-knux .acc.knux{display:inline}
+.dress .acc.knux.fly{display:inline;animation:fly .9s cubic-bezier(.3,.6,.4,1) forwards;transform-box:fill-box;transform-origin:center}
+@keyframes fly{0%{transform:none;opacity:1}100%{transform:translate(120px,-160px) rotate(540deg);opacity:0}}
+.items{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px}
+.item{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;border-radius:14px;border:3px solid #ead9e2;background:#fff;cursor:pointer;font:13px "Luckiest Guy",cursive;letter-spacing:.03em;color:var(--ink);line-height:1.1;text-align:center}
+.item .ico{font-size:24px;line-height:1}
+.item .pr{font:900 11px Nunito,sans-serif;color:#b07800}
+.item.owned .pr{color:#2e9a63}
+.item.on{border-color:#c2185b;background:#fff0f6}
+.item.locked{opacity:.55}
+.item .tag1{position:absolute;top:-8px;right:-6px;font:900 9px Nunito,sans-serif;background:var(--sky);color:#0b3a52;padding:1px 6px;border-radius:6px;letter-spacing:.06em}
+.shop-msg{padding:0 16px 14px;font:800 14px/1.4 Nunito,sans-serif;color:#7a5a6a;min-height:44px}
+#swing{margin:0 12px 14px;width:calc(100% - 24px)}
+
+/* toy 5: bracket */
+.bracket{padding:16px}
+.br{display:grid;grid-template-columns:1fr 1fr .9fr;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:10px}
+.col.semis{gap:8px}
+.col.semis .pair{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:14px;background:#f6e6ee}
+.slot{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:10px;background:#fff;border:2px solid #ead9e2;font:14px "Luckiest Guy",cursive;letter-spacing:.03em;min-height:42px;transition:opacity .3s,border-color .3s}
+.slot .mini{width:30px;height:28px;flex:none}
+.slot.out{opacity:.35;text-decoration:line-through}
+.slot.win{border-color:#2e9a63;background:#eafff3}
+.slot.empty{color:#b9a0ad;justify-content:center}
+.col.final{padding:6px;border-radius:14px;background:#fff6d6;gap:6px}
+.champ{text-align:center;font:14px "Luckiest Guy",cursive;color:#b07800}
+.champ .slot{flex-direction:column;justify-content:center;min-height:110px;border-color:var(--yellow);background:#fffbe8;font-size:16px}
+.champ .slot .mini{width:56px;height:52px}
+.crowd{display:flex;align-items:center;gap:4px;margin-top:14px;padding:8px 10px;border-radius:12px;background:#f6e6ee;font:800 12px Nunito,sans-serif;color:#7a5a6a}
+.crowd .mini{width:26px;height:24px;animation:cheer 1s ease-in-out infinite}
+.crowd .mini:nth-child(2n){animation-delay:.3s}.crowd .mini:nth-child(3n){animation-delay:.6s}
+.crowd span{margin-left:auto}
+@keyframes cheer{50%{transform:translateY(-4px)}}
+.log{margin-top:12px;height:132px;overflow-y:auto;padding:10px 12px;border-radius:12px;background:#2a1530;color:#ffe9f3;font:700 14px/1.45 Nunito,sans-serif}
+.log p{margin-bottom:4px}
+.log b{color:var(--yellow)}
+
+/* CTA + policy + footer */
+.cta{text-align:center;padding:90px 18px 60px}
+.cta h2{font:clamp(38px,8vw,70px)/1 "Luckiest Guy",cursive;color:var(--cream);text-shadow:0 5px 0 var(--pink),0 10px 0 #7a1f4a}
+.cta p{max-width:620px;margin:18px auto 28px;color:var(--dim)}
+.stores{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.store{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:16px;text-decoration:none;font:19px "Luckiest Guy",cursive;letter-spacing:.04em;color:#3a1a00;background:var(--yellow);box-shadow:0 6px 0 #c99400}
+.store.alt{background:var(--sky);color:#0b3a52;box-shadow:0 6px 0 #2d8fbf}
+.store:active{transform:translateY(4px);box-shadow:0 2px 0 #c99400}
+.policy{max-width:860px;margin:10px auto 70px;padding:34px clamp(20px,4vw,42px);scroll-margin-top:70px;font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+.policy-tag{font:16px "Luckiest Guy",cursive;letter-spacing:.06em;color:#c2185b;margin-bottom:4px}
+.policy h2{font:clamp(28px,5vw,40px)/1 "Luckiest Guy",cursive;margin-bottom:6px;color:var(--ink)}
+.policy-meta{color:#7a5a6a;font-size:14px;margin-bottom:10px}
+.policy h3{font:800 17px Nunito,sans-serif;margin:24px 0 6px;color:#7a1f4a}
+.policy p+p{margin-top:10px}
+.policy ul{margin:8px 0 8px 22px}
+.policy li{margin:4px 0}
+.policy a{color:#c2185b}
+footer{border-top:3px dashed rgba(255,156,201,.25);padding:30px 18px 50px;text-align:center;color:var(--dim);font-size:15px}
+footer a{margin:0 8px}
+footer .small{margin-top:10px;font-size:13px;opacity:.8}
+
+@media (max-width:900px){.roster{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:860px){
+  .chapter{grid-template-columns:1fr;gap:34px;padding:54px 0}
+  .chapter.flip .copy{order:0}
+  .replays{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:6px 18px 18px}
+  .replay{flex:0 0 84%;scroll-snap-align:center}
+  .nav .mid{display:none}
+  .items{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:420px){.legend{grid-template-columns:1fr}.br{grid-template-columns:1fr 1fr}.champ{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="hidden-defs" aria-hidden="true"><defs>
+  <filter id="fuzz" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
+
+<nav class="nav">
+  <a href="index.html">◂ ARCADE</a>
+  <span class="mid">FUZZY BRAWLERS LEAGUE</span>
+  <button id="mute" type="button">SOUND: ON</button>
+</nav>
+
+<header class="hero">
+  <div class="ropes" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="presents">MASTERMIND GAMES PRESENTS</div>
+  <!-- GAME LOGO: images/fuzzybrawlers-logo.png -->
+  <img class="logo" src="images/fuzzybrawlers-logo.png" alt="Fuzzy Brawlers logo" data-ph="logo" data-label="LOGO" onerror="ph(this)">
+  <div class="faceoff" id="faceoff"></div>
+  <h1>FUZZY<br><span>BRAWLERS</span></h1>
+  <p class="tagline">Soft on the outside. Softer on the inside. Absolutely ruthless.</p>
+  <p class="sub">1v1 online teddy bear fighting. The stuffing is real. The bears are not okay.</p>
+</header>
+
+<div class="ticker"><div>
+  TONIGHT: BLAZE vs FROST, THE THERMOSTAT WAR &nbsp;✦&nbsp; HAVOC SUSPENDED FOR "EXCESSIVE CUDDLING" &nbsp;✦&nbsp;
+  LEAGUE REMINDS FIGHTERS: NO HEADBUTTS, NO THROWING ANYONE OUT OF THE RING, NO CRYING &nbsp;✦&nbsp;
+  VOLT'S CORNER DENIES ALL BATTERY ALLEGATIONS &nbsp;✦&nbsp; LOST &amp; FOUND: ONE EAR (LEFT), ONE BUTTON EYE, RAZOR'S DIGNITY &nbsp;✦&nbsp;
+  RINGSIDE SEATS STILL AVAILABLE FOR BEARS WHO DON'T FIGHT &nbsp;✦&nbsp;
+</div></div>
+
+<main class="wrap">
+
+  <section class="patch desk">
+    <h2>FROM THE COMMISSIONER'S DESK</h2>
+    <p>For decades, teddy bears sat quietly on shelves. They absorbed tears. They endured tea parties. They were dragged through grocery stores by one leg and left in the rain at the park.</p>
+    <p>They never said a word. But they kept score.</p>
+    <p>Fuzzy Brawlers is what happens when they finally get a venue.</p>
+    <div class="sig">— The Commissioner, Fuzzy Brawlers League</div>
+  </section>
+
+  <!-- ============ SCREENSHOTS ============ -->
+  <h2 class="sec">INSTANT REPLAY</h2>
+  <p class="secsub">Highlights from last night's card. Viewer discretion advised. Lots of fluff.</p>
+  <div class="replays">
+    <div class="replay"><div class="scr"><span class="tag">REPLAY</span>
+      <!-- SCREENSHOT 1: images/fuzzybrawlers-1.png -->
+      <img src="images/fuzzybrawlers-1.png" alt="Fuzzy Brawlers screenshot 1" data-ph="shot" data-label="SCREENSHOT 1" onerror="ph(this)" loading="lazy">
+    </div><p>THE OPENING BELL</p></div>
+    <div class="replay"><div class="scr"><span class="tag">REPLAY</span>
+      <!-- SCREENSHOT 2: images/fuzzybrawlers-2.png -->
+      <img src="images/fuzzybrawlers-2.png" alt="Fuzzy Brawlers screenshot 2" data-ph="shot" data-label="SCREENSHOT 2" onerror="ph(this)" loading="lazy">
+    </div><p>A SEAM GIVES WAY</p></div>
+    <div class="replay"><div class="scr"><span class="tag">REPLAY</span>
+      <!-- SCREENSHOT 3: images/fuzzybrawlers-3.png -->
+      <img src="images/fuzzybrawlers-3.png" alt="Fuzzy Brawlers screenshot 3" data-ph="shot" data-label="SCREENSHOT 3" onerror="ph(this)" loading="lazy">
+    </div><p>STUFFING EVERYWHERE</p></div>
+  </div>
+
+  <!-- ============ ROUND 1 ============ -->
+  <section class="chapter">
+    <div class="copy">
+      <span class="round">ROUND 1 · THE VENUE</span>
+      <h3>Welcome to the Toy Box Arena</h3>
+      <p>Every fight happens inside the Toy Box Arena, a squared circle built from four alphabet blocks and a jump rope.</p>
+      <p>Two bears enter. Two bears leave, because the league has a strict <em>no throwing anyone out of the ring</em> policy. They just leave in different numbers of pieces.</p>
+      <p>And the crowd? Bears. Hundreds of them, packed into the stands, screaming and waving tiny signs. They don't fight. They've seen what happens.</p>
+    </div>
+    <div class="toy">
+      <div class="toy-title">RING ANNOUNCER <small>Tap for tonight's main event</small></div>
+      <div class="toy-body"><div class="ring-card" id="intro"><p class="wait">The announcer has been warming up his voice all day. Don't make him wait.</p></div></div>
+      <button class="big-btn" id="announce" type="button">INTRODUCE THE FIGHTERS</button>
+    </div>
+  </section>
+
+  <!-- ============ ROSTER ============ -->
+  <h2 class="sec">MEET THE ROSTER</h2>
+  <p class="secsub">Eight fighters. Eight button-eyed nightmares. Tap a card to read their file.</p>
+  <div class="roster" id="roster"></div>
+
+  <!-- ============ ROUND 2 ============ -->
+  <section class="chapter flip">
+    <div class="copy">
+      <span class="round">ROUND 2 · THE CONTROLS</span>
+      <h3>Four Thumbs. Zero Mercy.</h3>
+      <p>Fuzzy Brawlers plays with four thumb circles. The two in the middle of the screen throw punches. The two at the bottom throw kicks. Swipe forward to throw, pull back to reset.</p>
+      <p>The direction of your swipe decides where it lands: a head kick, a front kick, or a sweep that takes the legs out from under a bear who, technically, has never had real legs.</p>
+      <p>It works the same whether you hold your phone tall or wide. Keep an eye on your <em>stamina bar</em>, though. Even a teddy bear gets winded. Feeling brave? Switch to first-person and watch the fight through your own button eyes.</p>
+    </div>
+    <div class="toy">
+      <div class="toy-title">TRY THE CONTROLS <small>Swipe a circle</small></div>
+      <div class="toy-body">
+        <div class="phone" id="phone">
+          <div class="pad ul" data-k="u" data-side="l">PUNCH</div><div class="pad ur" data-k="u" data-side="r">PUNCH</div>
+          <div class="pad ll" data-k="d" data-side="l">KICK</div><div class="pad lr" data-k="d" data-side="r">KICK</div>
+          <div class="move" id="move">SWIPE A CIRCLE</div>
+          <div class="stam"><i id="stam"></i></div><div class="stl">STAMINA</div>
+          <div class="me" id="me"></div>
+        </div>
+        <div class="legend">
+          <div><b>Top circles</b> punch. Swipe up for an uppercut, sideways for a jab or hook, down for a body shot.</div>
+          <div><b>Bottom circles</b> kick. Swipe up for a head kick, sideways for a front kick, down for a sweep.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROUND 3 ============ -->
+  <section class="chapter">
+    <div class="copy">
+      <span class="round">ROUND 3 · THE PHYSICS</span>
+      <h3>Stuffing Will Fly</h3>
+      <p>Every bear is made of fabric, thread, and roughly two pounds of polyester fill, and the physics engine keeps track of all of it.</p>
+      <p>Land enough hits and the seams start to go. Arms wobble. Ears flop. Stuffing escapes in big fluffy clouds and drifts across the canvas like snow at the world's saddest Christmas party.</p>
+      <p class="rule">League rules are strict, though. No headbutts. No throwing your opponent out of the ring. Everything else is between you and your seamstress.</p>
+    </div>
+    <div class="toy">
+      <div class="toy-title">PRACTICE BEAR <small>Tap to punch</small></div>
+      <div class="toy-body"><div class="bagwrap"><canvas id="bag"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- ============ ROUND 4 ============ -->
+  <section class="chapter flip">
+    <div class="copy">
+      <span class="round">ROUND 4 · THE SHOP</span>
+      <h3>The Accessory Shop</h3>
+      <p>Every champion needs a look. The shop is stocked with hats, masks, and other gear, sorted into tidy categories, plus a few <em>holdables</em> for bears who think a fair fight is overrated.</p>
+      <p>Holdables are one use per pickup. Land a hit and they go flying out of your paw, and either bear can grab them, including the bear you just hit with them.</p>
+      <p>Some gear is locked behind a one-time unlock-all for $0.99. Unlocked items still cost coins. That's not a bug. That's the economy.</p>
+    </div>
+    <div class="toy">
+      <div class="toy-title">DRESS-UP CORNER <small>Website coins only</small></div>
+      <div class="toy-body">
+        <div class="shop-top"><span class="coins">🪙 <b id="coins">500</b></span><button class="unlock" id="unlock" type="button">UNLOCK ALL · $0.99</button></div>
+        <div class="dress" id="dress"></div>
+        <div class="items" id="items"></div>
+        <div class="shop-msg" id="shopMsg">Tap an item to buy it. Tap it again to take it off.</div>
+        <button class="big-btn" id="swing" type="button" hidden>THROW A PUNCH</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROUND 5 ============ -->
+  <section class="chapter">
+    <div class="copy">
+      <span class="round">ROUND 5 · THE MAIN EVENT</span>
+      <h3>Tournament Night</h3>
+      <p>Want more than a quick 1v1? Open a tournament room, public or private, for up to ten bears.</p>
+      <p>Four of them fight. The other six wait ringside as spectators, heckling and eating popcorn, until their name comes up on the register.</p>
+      <p>The four fighters go into a bracket: two semifinals, one final, and one champion with pockets full of coins and stuffing in places it really shouldn't be.</p>
+      <p class="rule">The champion's purse here goes straight into the Dress-Up Corner wallet. Go buy that crown.</p>
+    </div>
+    <div class="toy">
+      <div class="toy-title">TOURNAMENT ROOM <small>4 fighters · 6 ringside</small></div>
+      <div class="toy-body bracket">
+        <div class="br" id="br"></div>
+        <div class="crowd" id="crowd"></div>
+        <div class="log" id="log"><p>Waiting for the bell...</p></div>
+      </div>
+      <button class="big-btn" id="bell" type="button">RING THE BELL</button>
+    </div>
+  </section>
+</main>
+
+<section class="cta" id="download">
+  <h2>STEP INTO THE RING</h2>
+  <p>Fuzzy Brawlers for iOS and Android. Pick your bear, pick your fight, and try to keep your stuffing on the inside.</p>
+  <div class="stores">
+    <!-- Replace # with your App Store and Google Play links -->
+    <a class="store" href="#">▶ APP STORE</a>
+    <a class="store alt" href="#">▶ GOOGLE PLAY</a>
+  </div>
+</section>
+
+<!-- ============ PRIVACY POLICY ============ -->
+<!-- Link to this from the App Store / Google Play / AdMob as: https://mastermindgames.io/fuzzy-brawlers.html#privacy -->
+<section class="patch policy" id="privacy">
+  <div class="policy-tag">THE FINE PRINT</div>
+  <h2>Privacy Policy</h2>
+  <p class="policy-meta">Fuzzy Brawlers · Mastermind Games · Effective December 19, 2026</p>
+
+  <h3>1. Overview</h3>
+  <p>Fuzzy Brawlers (the "Game") is developed and published by Mastermind Games ("we," "us"). This policy explains what information is collected when you play the Game, how it is used, and the choices you have.</p>
+
+  <h3>2. Information we collect</h3>
+  <p>We do not ask for your real name, email address, phone number, contacts, or photos. Your settings and unlocks are saved on your device.</p>
+  <p>Fuzzy Brawlers is an online game. To connect you to matches and tournament rooms, the Game processes:</p>
+  <ul>
+    <li>A randomly generated player ID and the display name you choose</li>
+    <li>Match and tournament information, such as results, coins earned, and the bear and items you use</li>
+    <li>Your IP address and basic connection information, which are needed to connect you to other players and keep matches running smoothly</li>
+  </ul>
+  <p>Your display name, chosen bear, and match results are visible to other players in your matches and tournament rooms. Please don't use your real name or personal information as your display name.</p>
+
+  <h3>3. Advertising</h3>
+  <p>The Game may show ads provided by Google AdMob and Unity LevelPlay, along with the ad networks they work with. These partners may automatically collect information such as your device's advertising identifier (IDFA on iOS, Advertising ID on Android), IP address and approximate location based on it, device type, operating system, and how you interact with ads. This is used to show ads, measure them, prevent fraud, and, where you allow it, personalize them. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses this information</a> and the <a href="https://unity.com/legal/privacy-policy" target="_blank" rel="noopener">Unity Privacy Policy</a>.</p>
+
+  <h3>4. Purchases</h3>
+  <p>The Game offers an optional one-time unlock purchase. Payments are processed entirely by Apple or Google. We never receive or store your payment information. We only receive confirmation that the purchase was made so we can unlock your items.</p>
+
+  <h3>5. Your choices</h3>
+  <ul>
+    <li><strong>iPhone and iPad:</strong> The Game asks for permission before tracking you across other companies' apps and websites. You can change this anytime in Settings → Privacy &amp; Security → Tracking.</li>
+    <li><strong>Android:</strong> You can reset or delete your Advertising ID, or opt out of personalized ads, in Settings → Google → Ads (or Settings → Privacy → Ads).</li>
+    <li><strong>EEA, UK, and Switzerland:</strong> Where required, the Game shows a consent message so you can choose whether your data is used for personalized ads.</li>
+    <li>You can change your display name in the Game, or contact us to have your player data deleted.</li>
+  </ul>
+
+  <h3>6. Children's privacy</h3>
+  <p>The Game is not directed at children under 13, and we do not knowingly collect personal information from children. If you believe a child has provided personal information through the Game, contact us and we will delete it.</p>
+
+  <h3>7. Data retention and security</h3>
+  <p>Player IDs, display names, and match records are kept only as long as needed to run online play and are protected with reasonable security measures. Information collected by our advertising partners is handled under their own policies.</p>
+
+  <h3>8. Your rights</h3>
+  <p>Depending on where you live (for example, under the GDPR in Europe or the CCPA in California), you may have the right to access, correct, or delete your personal information, and to opt out of its sale or sharing for advertising. To make a request, contact us at the email below.</p>
+
+  <h3>9. Changes to this policy</h3>
+  <p>We may update this policy from time to time. Changes will be posted on this page with a new effective date.</p>
+
+  <h3>10. Contact</h3>
+  <p>Questions about this policy? Email <a href="mailto:support@mastermindgames.io">support@mastermindgames.io</a>.</p>
+</section>
+
+<footer>
+  <a href="index.html">Arcade</a> · <a href="crash-land.html">Crash Land</a> · <a href="lockdown.html">LockDown</a> · <a href="#privacy">Privacy Policy</a>
+  <div>© <span id="yr">2026</span> Mastermind Games</div>
+  <div class="small">No bears were harmed in the making of this website. Several were mildly inconvenienced.</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+document.getElementById('yr').textContent=new Date().getFullYear();
+function $(id){return document.getElementById(id)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ---------- sound ---------- */
+var actx=null,muted=false;
+try{muted=localStorage.getItem('fb_mute')==='1'}catch(e){}
+var mb=$('mute');function pm(){mb.textContent='SOUND: '+(muted?'OFF':'ON')}pm();
+mb.onclick=function(){muted=!muted;pm();try{localStorage.setItem('fb_mute',muted?'1':'0')}catch(e){}};
+function tone(f,d,type,vol,slide,delay){
+  if(muted)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){return}
+  var t=actx.currentTime+(delay||0),o=actx.createOscillator(),g=actx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
+  g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.02);
+}
+function bell(){tone(1320,.6,'sine',.07);tone(1320,.6,'sine',.07,0,.28)}
+function thud(){tone(140,.18,'sine',.12,-90);tone(320,.06,'triangle',.04,-200)}
+
+/* ---------- hero face-off ---------- */
+$('faceoff').innerHTML='<div class="l">'+bearSVG(findBear('BLAZE'))+'</div><div class="vs">VS</div><div class="r">'+bearSVG(findBear('FROST'))+'</div>';
+
+/* ---------- roster cards ---------- */
+(function(){
+  var html='';
+  ROSTER.forEach(function(b,i){
+    var slug=b.n.toLowerCase();
+    html+='<div class="card" style="--c:'+b.c+';--l:'+b.l+'" role="button" tabindex="0" aria-label="'+b.n+' fighter card">'+
+      '<div class="card-in"><div class="face front"><span class="num">#0'+(i+1)+'</span><div class="art">'+
+      /* optional roster art: images/fuzzy-<name>.png — falls back to a drawn bear */
+      '<img src="images/fuzzy-'+slug+'.png" alt="'+b.n+'" data-bear="'+b.n+'" onerror="bearFallback(this)" loading="lazy">'+
+      '</div><div class="name">'+b.n+'</div></div>'+
+      '<div class="face back"><h4>'+b.n+'</h4>'+
+      '<div class="stat">POWER<i style="--v:'+b.p*10+'%"></i></div>'+
+      '<div class="stat">SPEED<i style="--v:'+b.s*10+'%"></i></div>'+
+      '<div class="stat">FLUFF<i style="--v:'+b.f*10+'%"></i></div>'+
+      '<p>'+b.bio+'</p><small>TAP TO FLIP BACK</small></div></div></div>';
+  });
+  var r=$('roster');r.innerHTML=html;
+  r.querySelectorAll('.card').forEach(function(c){
+    function t(){c.classList.toggle('flipped');tone(660,.06,'triangle',.04)}
+    c.addEventListener('click',t);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}});
+  });
+})();
+
+/* ---------- toy 1: ring announcer ---------- */
+(function(){
+  var EPI=['the Cuddly Menace','the Duke of Fluff','the Nightmare of the Nursery','the Thread-Count Thug','the Plush Prince of Pain','the Stuffed Assassin','the Snuggle Slugger','the Button-Eyed Bruiser','the Lullaby Butcher','the Sultan of Seams'];
+  var FROM=['a claw machine in Ohio','the bottom of a toy chest','a hospital gift shop','a yard sale (50 cents, firm)','a cereal box mail-in offer','Grandma\u2019s guest bed','the lost and found at a water park','a dryer that ran for nine hours'];
+  function intro(b,corner,col){
+    var oz=Math.round(rnd(11,48)),w=Math.round(rnd(3,40)),l=Math.round(rnd(0,15)),wash=Math.round(rnd(1,30));
+    return '<p>In the <span style="color:'+col+'">'+corner+' corner</span>, fighting out of '+pick(FROM)+', weighing in at '+oz+' ounces of premium polyester, with '+w+' wins, '+l+' losses, and '+wash+' trips through the washing machine... '+pick(EPI)+'...</p><p class="nm" style="color:'+b.c+'">'+b.n+'!</p>';
+  }
+  var box=$('intro'),btnA=$('announce'),step=0,cur=null;
+  btnA.onclick=function(){
+    if(step===0||step===2){
+      var two=shuffle(ROSTER).slice(0,2);cur=two;
+      box.innerHTML='<div class="vsrow">'+miniHead(two[0])+'<b>VS</b>'+miniHead(two[1])+'</div>'+intro(two[0],'pink','#c2185b');
+      btnA.textContent='AND HIS OPPONENT...';step=1;tone(220,.25,'triangle',.05,120);
+    }else{
+      box.innerHTML='<div class="vsrow">'+miniHead(cur[0])+'<b>VS</b>'+miniHead(cur[1])+'</div>'+intro(cur[1],'blue','#1f7fb5')+'<p class="wait" style="margin-top:8px">LET\u2019S GET READY TO FLUFFFFFF!</p>';
+      btnA.textContent='ANOTHER MAIN EVENT';step=2;bell();
+    }
+  };
+})();
+
+/* ---------- toy 2: controls demo ---------- */
+(function(){
+  var me=$('me'),mv=$('move'),st=$('stam'),stam=100;
+  me.innerHTML=bearSVG(findBear('VOLT'));
+  setInterval(function(){stam=Math.min(100,stam+4);st.style.width=stam+'%'},120);
+  var NAMES={u:{up:'UPPERCUT!',side:{l:'LEFT JAB!',r:'RIGHT HOOK!'},down:'BODY SHOT!'},d:{up:'HEAD KICK!',side:'FRONT KICK!',down:'SWEEP!'}};
+  var ANIM={
+    up:[{transform:'translateX(-50%)'},{transform:'translateX(-50%) translateY(-14%) rotate(-6deg)'},{transform:'translateX(-50%)'}],
+    side:[{transform:'translateX(-50%)'},{transform:'translateX(-32%) rotate(8deg)'},{transform:'translateX(-50%)'}],
+    down:[{transform:'translateX(-50%)'},{transform:'translateX(-50%) translateY(10%) rotate(-12deg) scaleY(.88)'},{transform:'translateX(-50%)'}]
+  };
+  document.querySelectorAll('#phone .pad').forEach(function(p){
+    var sx=0,sy=0,down=false;
+    p.addEventListener('pointerdown',function(e){e.preventDefault();down=true;sx=e.clientX;sy=e.clientY;p.classList.add('on');try{p.setPointerCapture(e.pointerId)}catch(_){}});
+    function up(e){
+      if(!down)return;down=false;p.classList.remove('on');
+      var dx=e.clientX-sx,dy=e.clientY-sy;
+      if(Math.hypot(dx,dy)<14){mv.textContent='SWIPE IT, DON\u2019T TAP IT!';return}
+      if(stam<14){mv.textContent='TOO TIRED! BREATHE...';tone(180,.2,'triangle',.04,-40);return}
+      var dir=Math.abs(dy)>Math.abs(dx)?(dy<0?'up':'down'):'side';
+      var n=NAMES[p.dataset.k][dir];if(typeof n==='object')n=n[p.dataset.side];
+      mv.textContent=n;stam-=14;st.style.width=stam+'%';
+      var a=ANIM[dir].slice();if(dir==='side'&&p.dataset.side==='r')a=[{transform:'translateX(-50%)'},{transform:'translateX(-68%) rotate(-8deg)'},{transform:'translateX(-50%)'}];
+      if(me.animate)me.animate(a,{duration:320,easing:'ease-out'});
+      thud();
+    }
+    p.addEventListener('pointerup',up);
+    p.addEventListener('pointercancel',function(){down=false;p.classList.remove('on')});
+  });
+})();
+
+/* ---------- toy 3: practice bear (canvas) ---------- */
+(function(){
+  var cv=$('bag'),c=cv.getContext('2d'),W=320,H=240,FUR='#c98a52',LIGHT='#f1d2a8',DARK='#2a1a20';
+  var tilt=0,tv=0,sq=0,hits=0,stuff=100,parts=[],pile=[],tears=[],pows=[],retire=0,visible=true,raf=0,last=0;
+  function size(){var r=cv.getBoundingClientRect();if(!r.width)return;var d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*d*H/W);c.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+  size();addEventListener('resize',function(){size();draw()});
+  var PX=160,PY=-6;
+  function toLocal(x,y){var dx=x-PX,dy=y-PY,co=Math.cos(-tilt),si=Math.sin(-tilt);return [dx*co-dy*si,dx*si+dy*co]}
+  function toWorld(x,y){var co=Math.cos(tilt),si=Math.sin(tilt);return [PX+x*co-y*si,PY+x*si+y*co]}
+  function inBear(x,y){return Math.hypot(x,y-100)<44||(Math.pow(x/48,2)+Math.pow((y-168)/42,2))<1||Math.hypot(Math.abs(x)-32,y-66)<16}
+  cv.addEventListener('pointerdown',function(e){
+    e.preventDefault();if(retire>0)return;
+    var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,L=toLocal(x,y);
+    if(!inBear(L[0],L[1]))return;
+    hits++;stuff=Math.max(0,stuff-rnd(3.5,6.5));tv+=(x<PX?1:-1)*rnd(1.6,2.6);sq=1;
+    var n=Math.round(rnd(7,13));for(var i=0;i<n;i++){var a=rnd(0,Math.PI*2),sp=rnd(40,150);parts.push({x:x,y:y,vx:Math.cos(a)*sp+(x<PX?50:-50),vy:Math.sin(a)*sp-80,r:rnd(2.5,5.5),rot:rnd(0,6)})}
+    if(tears.length<14)tears.push({x:L[0],y:L[1],a:rnd(0,3)});
+    pows.push({x:x,y:y-10,t:.55,s:pick(['POW!','BOP!','FWUMP!','WHAP!','SQUISH!','THWAP!'])});
+    thud();if(stuff<=0){retire=2.6;tone(400,.8,'sawtooth',.05,-340)}
+    kick();
+  });
+  function update(dt){
+    tv+=(-tilt*26-tv*3.2)*dt;tilt+=tv*dt;tilt=Math.max(-.7,Math.min(.7,tilt));
+    sq=Math.max(0,sq-dt*5);
+    for(var i=parts.length-1;i>=0;i--){var p=parts[i];p.vy+=320*dt;p.vx*=1-1.2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=dt*3;
+      if(p.y>=H-8-p.r*.5){p.y=H-8-p.r*.5;if(pile.length<160)pile.push(p);parts.splice(i,1)}}
+    pows.forEach(function(p){p.t-=dt;p.y-=30*dt});pows=pows.filter(function(p){return p.t>0});
+    if(retire>0){retire-=dt;if(retire<=0){stuff=100;hits=0;tears=[];pile=[];parts=[];tilt=0;tv=0;bell()}}
+  }
+  function puff(x,y,r){c.beginPath();c.arc(x,y,r,0,7);c.arc(x+r*.7,y+r*.2,r*.75,0,7);c.arc(x-r*.6,y+r*.3,r*.7,0,7);c.fill()}
+  function draw(){
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fff4e6');g.addColorStop(1,'#ffe1ee');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='#f2c9db';c.fillRect(0,H-10,W,10);
+    c.fillStyle='rgba(58,34,48,.07)';for(var k=0;k<6;k++){c.fillRect(20+k*56,0,2,H-10)}
+    var deflate=retire>0?Math.max(.15,retire/2.6):1,lean=1-(1-stuff/100)*.22;
+    c.save();c.translate(PX,PY);c.rotate(tilt);
+    c.strokeStyle='#8a6a4a';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(0,50);c.stroke();
+    c.translate(0,210);c.scale((1+sq*.08)*(2-deflate)*.5+.5*(1+sq*.08),(1-sq*.1)*deflate*lean+(1-lean)*0);c.translate(0,-210);
+    c.fillStyle=FUR;
+    c.beginPath();c.ellipse(-40,160,15,24,.5,0,7);c.fill();c.beginPath();c.ellipse(40,160,15,24,-.5+(1-stuff/100)*.6,0,7);c.fill();
+    c.beginPath();c.ellipse(-22,206,16,10,0,0,7);c.fill();c.beginPath();c.ellipse(22,206,16,10,0,0,7);c.fill();
+    c.beginPath();c.ellipse(0,168,48,42,0,0,7);c.fill();
+    c.fillStyle=LIGHT;c.beginPath();c.ellipse(0,172,28,24,0,0,7);c.fill();
+    var flop=(1-stuff/100);
+    c.fillStyle=FUR;c.beginPath();c.arc(-32,66+flop*10,16,0,7);c.fill();c.beginPath();c.arc(32,66,16,0,7);c.fill();
+    c.fillStyle=LIGHT;c.beginPath();c.arc(-32,66+flop*10,8,0,7);c.fill();c.beginPath();c.arc(32,66,8,0,7);c.fill();
+    c.fillStyle=FUR;c.beginPath();c.arc(0,100,44,0,7);c.fill();
+    c.fillStyle=LIGHT;c.beginPath();c.ellipse(0,118,20,15,0,0,7);c.fill();
+    c.fillStyle=DARK;c.beginPath();c.ellipse(0,110,7,5,0,0,7);c.fill();
+    var dizzy=sq>.3||retire>0;
+    if(dizzy){c.strokeStyle=DARK;c.lineWidth=2.5;[-17,17].forEach(function(ex){c.beginPath();c.moveTo(ex-5,92);c.lineTo(ex+5,102);c.moveTo(ex+5,92);c.lineTo(ex-5,102);c.stroke()})}
+    else{[-17,17].forEach(function(ex){c.fillStyle=DARK;c.beginPath();c.arc(ex,96,6.5,0,7);c.fill();c.fillStyle='#5a4a50';[[-2,-2],[2,-2],[-2,2],[2,2]].forEach(function(o){c.beginPath();c.arc(ex+o[0],96+o[1],1,0,7);c.fill()})})}
+    c.strokeStyle=DARK;c.lineWidth=2;c.beginPath();c.moveTo(0,115);c.lineTo(0,122);c.stroke();
+    c.beginPath();if(stuff>50){c.moveTo(-8,124);c.quadraticCurveTo(0,130,8,124)}else{c.moveTo(-8,128);c.quadraticCurveTo(0,121,8,128)}c.stroke();
+    tears.forEach(function(t){c.save();c.translate(t.x,t.y);c.rotate(t.a);c.strokeStyle=DARK;c.lineWidth=2;c.beginPath();c.moveTo(-6,0);c.lineTo(6,0);for(var s=-4;s<=4;s+=4){c.moveTo(s,-3);c.lineTo(s,3)}c.stroke();c.fillStyle='#fffaf0';puff(4,-5,3);c.restore()});
+    c.restore();
+    c.fillStyle='#fffaf0';c.strokeStyle='rgba(58,34,48,.12)';c.lineWidth=1;
+    pile.forEach(function(p){puff(p.x,p.y,p.r)});
+    parts.forEach(function(p){puff(p.x,p.y,p.r)});
+    pows.forEach(function(p){c.save();c.globalAlpha=Math.min(1,p.t*3);c.font='22px Bangers, Impact, sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#fff';c.strokeText(p.s,p.x,p.y);c.fillStyle='#e8243c';c.fillText(p.s,p.x,p.y);c.restore()});
+    c.font='16px "Luckiest Guy", Impact, sans-serif';c.textAlign='left';c.fillStyle='#3a2230';c.fillText('HITS: '+hits,12,24);
+    c.fillText('STUFFING',W-112,24);c.fillStyle='#ead9e2';c.fillRect(W-112,30,100,9);c.fillStyle=stuff>30?'#7be0b0':'#e8243c';c.fillRect(W-112,30,stuff,9);
+    if(retire>0){c.fillStyle='rgba(58,34,48,.8)';c.fillRect(0,H/2-26,W,48);c.fillStyle='#ffd23f';c.textAlign='center';c.font='18px "Luckiest Guy", Impact, sans-serif';c.fillText('PRACTICE BEAR HAS RETIRED',W/2,H/2-4);c.fillStyle='#fff';c.font='800 12px Nunito, sans-serif';c.fillText('Hiring a new one. He seems nervous.',W/2,H/2+14)}
+    else if(hits===0){c.textAlign='center';c.fillStyle='rgba(58,34,48,.55)';c.font='800 13px Nunito, sans-serif';c.fillText('He signed a waiver. Go ahead.',W/2,H-18)}
+  }
+  function active(){return Math.abs(tv)>.01||Math.abs(tilt)>.002||sq>0||parts.length||pows.length||retire>0}
+  function loop(t){raf=0;var dt=Math.min(.04,(t-last)/1000);last=t;update(dt);draw();if(visible&&active())raf=requestAnimationFrame(loop)}
+  function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible)kick()}).observe(cv);
+  draw();
+})();
+
+/* ---------- shared wallet ---------- */
+var coins=500;
+function setCoins(v){coins=v;$('coins').textContent=coins}
+
+/* ---------- toy 4: dress-up shop ---------- */
+(function(){
+  var ITEMS=[{k:'hat',n:'TOP HAT',ico:'🎩',p:120},{k:'mask',n:'LUCHA MASK',ico:'🎭',p:150},{k:'shades',n:'SHADES',ico:'🕶️',p:80},{k:'knux',n:'BRASS KNUX',ico:'👊',p:200,hold:true},{k:'crown',n:'CROWN',ico:'👑',p:400,locked:true}];
+  var dress=$('dress'),msg=$('shopMsg'),swing=$('swing'),owned={},on={},unlocked=false;
+  dress.innerHTML=bearSVG(findBear('BRUISE'),{acc:true});
+  function paint(){
+    $('items').innerHTML=ITEMS.map(function(it){
+      var lock=it.locked&&!unlocked,cls='item'+(owned[it.k]?' owned':'')+(on[it.k]?' on':'')+(lock?' locked':'');
+      return '<button type="button" class="'+cls+'" data-k="'+it.k+'">'+(it.hold?'<span class="tag1">1 USE</span>':'')+'<span class="ico">'+(lock?'🔒':it.ico)+'</span>'+it.n+'<span class="pr">'+(owned[it.k]?'OWNED':'🪙 '+it.p)+'</span></button>';
+    }).join('');
+    ITEMS.forEach(function(it){dress.classList.toggle('w-'+it.k,!!on[it.k])});
+    swing.hidden=!on.knux;
+  }
+  $('items').addEventListener('click',function(e){
+    var b=e.target.closest('.item');if(!b)return;var it=ITEMS.filter(function(x){return x.k===b.dataset.k})[0];
+    if(it.locked&&!unlocked){msg.textContent='Locked. This one needs the unlock-all first.';tone(200,.2,'triangle',.05);return}
+    if(!owned[it.k]){
+      if(coins<it.p){msg.textContent='Not enough coins. Win a tournament below and come back.';tone(200,.2,'triangle',.05);return}
+      setCoins(coins-it.p);owned[it.k]=true;on[it.k]=true;
+      msg.textContent=it.hold?'Brass knuckles equipped. One use per pickup. Try throwing a punch.':('SOLD! '+it.n.charAt(0)+it.n.slice(1).toLowerCase()+' looks fantastic. Tap again to take it off.');
+      tone(880,.08,'square',.04);tone(1320,.12,'square',.04,0,.08);
+    }else{on[it.k]=!on[it.k];msg.textContent=on[it.k]?'Back on. Looking sharp.':'Taken off. Still yours.';tone(520,.06,'triangle',.04)}
+    paint();
+  });
+  $('unlock').onclick=function(){
+    unlocked=true;this.disabled=true;this.textContent='UNLOCKED ✓';
+    msg.textContent='Unlocked! (On the website it\u2019s free. In the game it\u2019s $0.99.) The crown still costs coins, though. That\u2019s just business.';
+    bell();paint();
+  };
+  swing.onclick=function(){
+    var k=dress.querySelector('.acc.knux');k.classList.add('fly');thud();tone(1800,.3,'triangle',.05,-1200,.05);
+    on.knux=false;owned.knux=false;swing.hidden=true;
+    msg.textContent='CLANG! The knuckles flew right out of your paw. Either bear can grab them now. Those are the rules.';
+    setTimeout(function(){k.classList.remove('fly');paint()},950);
+  };
+  paint();
+})();
+
+/* ---------- toy 5: tournament bracket ---------- */
+(function(){
+  var br=$('br'),log=$('log'),btnB=$('bell'),busy=false;
+  var crowdB=shuffle(ROSTER).slice(0,6);
+  $('crowd').innerHTML=crowdB.map(miniHead).join('')+'<span>6 RINGSIDE</span>';
+  var LINES=[
+    '{w} lands a front kick that rattles {l}\u2019s stuffing.',
+    '{l} loses an ear. The ref allows it.',
+    '{w} sweeps {l} right off their little felt feet!',
+    '{w} connects with an uppercut. A cloud of fluff drifts into row three.',
+    '{l} tries a headbutt. ILLEGAL. The crowd boos. {w} takes advantage.',
+    '{w} grabs a pair of brass knuckles off the canvas. They fly out on the very next punch.',
+    '{l}\u2019s seam splits down the back. Somebody in the crowd faints.',
+    '{w} hits a body shot so hard a button eye pops off and rolls under the ropes.'
+  ];
+  function slot(b,cls){return b?'<div class="slot '+(cls||'')+'" data-n="'+b.n+'">'+miniHead(b)+b.n+'</div>':'<div class="slot empty">TBD</div>'}
+  function render(s){
+    br.innerHTML='<div class="col semis"><div class="pair">'+slot(s.f[0],s.c[0])+slot(s.f[1],s.c[1])+'</div><div class="pair">'+slot(s.f[2],s.c[2])+slot(s.f[3],s.c[3])+'</div></div>'+
+      '<div class="col final">'+slot(s.fi[0],s.fc[0])+slot(s.fi[1],s.fc[1])+'</div>'+
+      '<div class="champ">CHAMPION'+(s.ch?slot(s.ch,'win'):'<div class="slot empty">👑</div>')+'</div>';
+  }
+  function fight(a,b){
+    var sa=a.p+a.s*.6+rnd(0,8),sb=b.p+b.s*.6+rnd(0,8);return sa>=sb?[a,b]:[b,a];
+  }
+  function say(t){var p=document.createElement('p');p.innerHTML=t;log.appendChild(p);log.scrollTop=log.scrollHeight}
+  function line(w,l){return pick(LINES).replace(/\{w\}/g,'<b>'+w.n+'</b>').replace(/\{l\}/g,'<b>'+l.n+'</b>')}
+  var S={f:[null,null,null,null],c:['','','',''],fi:[null,null],fc:['',''],ch:null};render(S);
+  btnB.onclick=function(){
+    if(busy)return;busy=true;btnB.disabled=true;log.innerHTML='';
+    var f=shuffle(ROSTER).slice(0,4);S={f:f,c:['','','',''],fi:[null,null],fc:['',''],ch:null};render(S);
+    var q=[],r1=fight(f[0],f[1]),r2=fight(f[2],f[3]),fin;
+    q.push(function(){bell();say('🔔 <b>SEMIFINAL 1:</b> '+f[0].n+' vs '+f[1].n)});
+    q.push(function(){say(line(r1[0],r1[1]))});
+    q.push(function(){S.c[f.indexOf(r1[0])]='win';S.c[f.indexOf(r1[1])]='out';S.fi[0]=r1[0];render(S);say('<b>'+r1[0].n+'</b> advances!');thud()});
+    q.push(function(){bell();say('🔔 <b>SEMIFINAL 2:</b> '+f[2].n+' vs '+f[3].n)});
+    q.push(function(){say(line(r2[0],r2[1]))});
+    q.push(function(){S.c[f.indexOf(r2[0])]='win';S.c[f.indexOf(r2[1])]='out';S.fi[1]=r2[0];render(S);say('<b>'+r2[0].n+'</b> advances!');thud()});
+    q.push(function(){fin=fight(r1[0],r2[0]);bell();say('🔔 <b>THE FINAL:</b> '+r1[0].n+' vs '+r2[0].n)});
+    q.push(function(){say(line(fin[0],fin[1]))});
+    q.push(function(){say(line(fin[0],fin[1]))});
+    q.push(function(){S.fc[S.fi.indexOf(fin[0])]='win';S.fc[S.fi.indexOf(fin[1])]='out';S.ch=fin[0];render(S);
+      setCoins(coins+250);say('👑 <b>'+fin[0].n+'</b> IS YOUR CHAMPION! +250 coins sent to the Dress-Up Corner wallet.');
+      tone(523,.15,'square',.05);tone(659,.15,'square',.05,0,.15);tone(784,.3,'square',.05,0,.3);
+      busy=false;btnB.disabled=false;btnB.textContent='NEW TOURNAMENT'});
+    q.forEach(function(fn,i){setTimeout(fn,i*1000)});
+  };
+})();
+})();
+</script>
+</body>
+</html>

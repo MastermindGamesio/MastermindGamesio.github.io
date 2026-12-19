@@ -84,13 +84,18 @@ a{color:inherit;text-decoration:none}
 .select p.sub{color:var(--dim);font-size:15px;margin-bottom:60px}
 @keyframes blink{50%{opacity:.25}}
 
-.cabs{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(14px,8vw,110px);align-items:flex-start}
+.cabs{--z:1;display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(10px,5vw,80px);align-items:flex-start}
+.cabs .cab{zoom:var(--z)}
+.slot>div:last-child{max-width:calc(270px * var(--z));text-align:center}
+.cabs.tiny .meta{display:none}
+.cabs.tiny .name{font-size:10px;letter-spacing:.06em}
 .slot{display:flex;flex-direction:column;align-items:center;gap:22px}
 
 /* arcade cabinet (pure CSS) */
 .cab{--body:#2b1150;--body2:#160828;--trim:#7dff4a;--glow:rgba(125,255,74,.55);--c:#7dff4a;
   position:relative;display:block;width:min(270px,78vw);cursor:pointer;transition:transform .35s cubic-bezier(.2,.9,.2,1);
   filter:drop-shadow(0 30px 40px rgba(0,0,0,.6));-webkit-tap-highlight-color:transparent}
+.cab.fuzz{--body:#5c1f45;--body2:#2e0d22;--trim:#ff8fc7;--glow:rgba(255,143,199,.6);--c:#ff9cc9}
 .cab.lock{--body:#2a2c31;--body2:#141518;--trim:#ff7a1a;--glow:rgba(255,122,26,.55);--c:#ff9a3d}
 .cab:hover,.cab:focus-visible{transform:translateY(-10px)}
 .cab:focus-visible{outline:none}
@@ -98,7 +103,8 @@ a{color:inherit;text-decoration:none}
   background:linear-gradient(180deg,#0d0d12,#1b1b24);border:3px solid var(--body);border-bottom:0;
   font:11px/1.4 "Press Start 2P",monospace;color:var(--trim);text-shadow:0 0 8px var(--glow),0 0 18px var(--glow);letter-spacing:.06em}
 .cab .marquee::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 4s ease-in-out infinite}
-.cab.lock .marquee::after{animation-delay:2s}
+.cab.lock .marquee::after{animation-delay:1.3s}
+.cab.fuzz .marquee::after{animation-delay:2.6s}
 @keyframes sheen{60%,100%{transform:translateX(100%)}}
 .cab .bezel{background:linear-gradient(90deg,var(--body2),var(--body) 12%,var(--body) 88%,var(--body2));padding:16px 18px 20px}
 .cab .screen{position:relative;aspect-ratio:4/3;border-radius:14px/18px;overflow:hidden;
@@ -121,6 +127,9 @@ a{color:inherit;text-decoration:none}
 .cab .btns i:nth-child(2){background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),var(--cyan)}
 .cab.lock .btns i{background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),#e5322d}
 .cab.lock .btns i:nth-child(2){background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),#ffc21a}
+.cab.fuzz .btns i{background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),#ffd23f}
+.cab.fuzz .btns i:nth-child(2){background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),#6fcff7}
+.cab.fuzz .lower::before{background:repeating-linear-gradient(90deg,#ff8fc7 0 6px,transparent 6px 12px);height:4px;opacity:.9}
 .cab .lower{height:130px;background:linear-gradient(90deg,var(--body2),var(--body) 12%,var(--body) 88%,var(--body2));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative}
 .cab .lower::before{content:"";position:absolute;left:18px;right:18px;top:0;height:6px;background:repeating-linear-gradient(90deg,var(--trim) 0 14px,transparent 14px 22px);opacity:.75}
 .cab.lock .lower::before{background:repeating-linear-gradient(-45deg,#ffc21a 0 8px,#111 8px 16px);opacity:.9}
@@ -140,16 +149,7 @@ footer{border-top:1px solid var(--line);padding:42px 24px 54px;text-align:center
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;margin-bottom:16px}
 footer nav a{color:var(--ink);opacity:.8}
 footer nav a:hover{opacity:1;color:var(--cyan)}
-/* phones: shrink the cabinets so both fit side by side */
-@media (max-width:640px){
-  .select{padding-left:14px;padding-right:14px}
-  .cab{width:270px;zoom:.6}
-  .slot{gap:14px}
-  .name{font-size:12px;letter-spacing:.1em}
-  .meta{font-size:11px}
-}
-@media (max-width:380px){.cab{zoom:.54}}
-@media (max-width:340px){.cab{zoom:.48}}
+@media (max-width:640px){.select{padding-left:12px;padding-right:12px}.slot{gap:12px}.name{font-size:12px;letter-spacing:.1em}.meta{font-size:11px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -176,7 +176,7 @@ footer nav a:hover{opacity:1;color:var(--cyan)}
 <section class="select" id="select">
   <div class="eyebrow">PLAYER 1</div>
   <h2>SELECT YOUR GAME</h2>
-  <p class="sub">Two cabinets. Two islands. Neither of them is a good place to visit.</p>
+  <p class="sub">Three cabinets. Two islands and one boxing ring. None of them are a good place to visit.</p>
 
   <div class="cabs">
     <div class="slot">
@@ -218,6 +218,25 @@ footer nav a:hover{opacity:1;color:var(--cyan)}
         <div class="meta">Prison Sim · iOS &amp; Android</div>
       </div>
     </div>
+    <div class="slot">
+      <a class="cab fuzz" href="fuzzy-brawlers.html" aria-label="Fuzzy Brawlers">
+        <div class="marquee">FUZZY BRAWLERS</div>
+        <div class="bezel">
+          <div class="screen">
+            <!-- GAME LOGO: images/fuzzybrawlers-logo.png -->
+            <img src="images/fuzzybrawlers-logo.png" alt="Fuzzy Brawlers logo" data-ph="screen" data-label="FUZZY BRAWLERS" onerror="ph(this)">
+            <div class="press">PRESS START</div>
+          </div>
+        </div>
+        <div class="panel"><div class="stick"></div><div class="btns"><i></i><i></i></div></div>
+        <div class="lower"><div class="coins"><span></span><span></span></div><div class="insert">INSERT COIN</div></div>
+        <div class="kick"></div>
+      </a>
+      <div>
+        <div class="name">FUZZY BRAWLERS</div>
+        <div class="meta">Teddy Bear Fighting · iOS &amp; Android</div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -225,8 +244,10 @@ footer nav a:hover{opacity:1;color:var(--cyan)}
   <nav>
     <a href="crash-land.html">Crash Land</a>
     <a href="lockdown.html">LockDown</a>
+    <a href="fuzzy-brawlers.html">Fuzzy Brawlers</a>
         <a href="crash-land.html#privacy">Crash Land Privacy</a>
     <a href="lockdown.html#privacy">LockDown Privacy</a>
+    <a href="fuzzy-brawlers.html#privacy">Fuzzy Brawlers Privacy</a>
     <a href="mailto:support@mastermindgames.io">Contact</a>
   </nav>
   © <span id="yr">2026</span> Mastermind Games. All rights reserved.
@@ -234,6 +255,17 @@ footer nav a:hover{opacity:1;color:var(--cyan)}
 
 <script>
 document.getElementById('yr').textContent=new Date().getFullYear();
+
+
+/* Size the cabinets so all of them fit side by side on any screen */
+function fitCabs(){
+  var wrap=document.querySelector('.cabs'),n=wrap.querySelectorAll('.cab').length;
+  var gap=parseFloat(getComputedStyle(wrap).columnGap)||0;
+  var z=Math.min(1,(wrap.clientWidth-gap*(n-1))/(n*270));
+  wrap.style.setProperty('--z',z.toFixed(3));
+  wrap.classList.toggle('tiny',z<.5);
+}
+fitCabs();addEventListener('resize',fitCabs);
 
 /* Coin-drop blip + screen flash, then go to the game page */
 var actx;
