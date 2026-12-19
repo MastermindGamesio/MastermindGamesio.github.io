@@ -80,15 +80,17 @@ button{font-family:inherit}
   animation:spin 40s linear infinite}
 @keyframes spin{to{rotate:360deg}}
 .floor{position:absolute;left:-10%;right:-10%;bottom:-2%;height:30%;z-index:-1;background:linear-gradient(180deg,transparent,#07121d 70%)}
-.puffs i{position:absolute;width:var(--z);height:var(--z);border-radius:50%;z-index:-1;opacity:.85;
+.puffs i{position:absolute;width:var(--z);height:var(--z);border-radius:50%;z-index:-1;opacity:.7;
   background:radial-gradient(circle at 35% 35%,#fff,#f1ece2 45%,#d9d2c6 70%,transparent 72%);
   box-shadow:calc(var(--z)*.38) calc(var(--z)*.1) 0 calc(var(--z)*-.12) #f4efe6,calc(var(--z)*-.34) calc(var(--z)*.16) 0 calc(var(--z)*-.16) #ebe5da;
   animation:drift var(--d) ease-in-out infinite}
 @keyframes drift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--x),-24px) rotate(40deg)}}
 .presents{font:italic 700 13px Kanit,sans-serif;letter-spacing:.32em;color:#e9dcc0;opacity:.8;margin-bottom:10px}
-.logo{width:min(360px,76vw);height:auto;filter:drop-shadow(0 14px 22px #000a);animation:bob 3.2s ease-in-out infinite,slam .8s cubic-bezier(.2,.9,.2,1) both}
+.logo{width:min(380px,78vw);height:auto;border-radius:18px;animation:bob 3.2s ease-in-out infinite,slam .7s cubic-bezier(.2,.9,.2,1) both;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
 @keyframes bob{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(1deg) scale(1.03)}}
-@keyframes slam{0%{opacity:0;scale:2.4;filter:blur(8px)}60%{opacity:1;scale:.94;filter:blur(0)}100%{scale:1}}
+@keyframes slam{0%{opacity:0;scale:2.2}60%{opacity:1;scale:.94}100%{opacity:1;scale:1}}
 h1{margin-top:8px;font:italic 900 clamp(2.8rem,12vw,6.8rem)/.9 Kanit,sans-serif;letter-spacing:-.01em;text-shadow:0 4px 0 #0008,0 10px 30px #000a}
 h1 b{color:var(--lime);font-weight:900}
 .tagline{margin-top:16px;font:italic 800 clamp(20px,3.4vw,28px)/1.25 Kanit,sans-serif}
@@ -215,9 +217,9 @@ footer .small{margin-top:10px;font-size:13px;opacity:.8}
 <header class="hero">
   <div class="rays" aria-hidden="true"></div>
   <div class="puffs" aria-hidden="true">
-    <i style="--z:34px;--d:7s;--x:30px;left:8%;top:22%"></i><i style="--z:22px;--d:9s;--x:-20px;left:84%;top:18%"></i>
-    <i style="--z:46px;--d:8s;--x:-30px;left:78%;top:64%"></i><i style="--z:28px;--d:6s;--x:24px;left:14%;top:70%"></i>
-    <i style="--z:18px;--d:10s;--x:16px;left:30%;top:12%"></i><i style="--z:24px;--d:7.5s;--x:-16px;left:64%;top:84%"></i>
+    <i style="--z:34px;--d:7s;--x:30px;left:4%;top:16%"></i><i style="--z:22px;--d:9s;--x:-20px;left:88%;top:12%"></i>
+    <i style="--z:40px;--d:8s;--x:-30px;left:86%;top:42%"></i><i style="--z:26px;--d:6s;--x:24px;left:3%;top:46%"></i>
+    <i style="--z:18px;--d:10s;--x:16px;left:20%;top:6%"></i><i style="--z:22px;--d:7.5s;--x:-16px;left:76%;top:4%"></i>
   </div>
   <div class="floor"></div>
   <div class="presents">MASTERMIND GAMES PRESENTS</div>
@@ -664,7 +666,7 @@ var Storm={id:'storm',
     if(this.over||this.drop>0)return;var L=this.local(x,y),lx=L[0],ly=L[1];
     var inB=Math.hypot(lx,ly+18)<26||(Math.pow(lx/27,2)+Math.pow((ly-20)/25,2))<1||Math.hypot(Math.abs(lx)-17,ly+36)<10;if(!inB)return;
     var crit=Math.hypot(lx-this.seam.x,ly-this.seam.y)<10,n=crit?5:1;
-    this.fluff+=n;this.sh.setScore(this.fluff);this.fill-=crit?9:2.6;this.tv+=(x<160?1:-1)*rnd(1.4,2.2);this.sq=1;
+    this.fluff+=n;this.sh.setScore(this.fluff);this.fill-=crit?9:2.6;this.tv+=(x<160?1:-1)*rnd(.8,1.2);this.sq=1;
     burst(this.parts,x,y,crit?26:7,crit?220:140);if(this.tears.length<12)this.tears.push([lx,ly]);
     this.pows.push({x:x,y:y-10,t:.5,s:crit?'SEAM SPLIT! +5':pick(['POW!','BOP!','WHAP!','THWAP!']),c:crit?LIME:'#fff'});
     if(crit){this.seam=this.newSeam();good()}thud();
@@ -672,7 +674,7 @@ var Storm={id:'storm',
   },
   update:function(dt){
     if(!this.over){this.time-=dt;if(this.time<=0){this.time=0;this.over=true;var s=this.sh;setTimeout(function(){s.end('TIME! THE MAT IS NOW 40% FLUFF.')},300)}}
-    this.tv+=(-this.tilt*24-this.tv*3)*dt;this.tilt+=this.tv*dt;this.tilt=Math.max(-.6,Math.min(.6,this.tilt));this.sq=Math.max(0,this.sq-dt*5);
+    this.tv+=(-this.tilt*30-this.tv*6)*dt;this.tilt+=this.tv*dt;this.tilt=Math.max(-.32,Math.min(.32,this.tilt));this.sq=Math.max(0,this.sq-dt*5);
     this.seam.t-=dt;if(this.seam.t<=0)this.seam=this.newSeam();
     for(var i=this.parts.length-1;i>=0;i--){var p=this.parts[i];p.vy+=300*dt;p.vx*=1-1.3*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>=228){p.y=228;if(this.pile.length<170)this.pile.push(p);this.parts.splice(i,1)}}
     this.pows.forEach(function(p){p.t-=dt;p.y-=30*dt});this.pows=this.pows.filter(function(p){return p.t>0});
@@ -787,7 +789,7 @@ var Bracket={id:'bracket',
     txt(c,this.stage===0?'SEMIFINAL':'FINAL',W/2,22,LIME,15);
     if(this.ph==='intro'){c.fillStyle='rgba(7,18,29,.8)';c.fillRect(0,86,W,52);txt(c,this.me.n+'  vs  '+this.foe.n,W/2,108,'#fff',18);txt(c,this.foe.n+' '+this.fh.h,W/2,128,'#ffc12e',12)}
     else if(this.ph==='between'&&this.other){c.fillStyle='rgba(7,18,29,.85)';c.fillRect(0,80,W,70);txt(c,this.flash,W/2,102,LIME,16);txt(c,'Other semi: '+this.other.a.n+' vs '+this.other.b.n,W/2,122,'#fff',12);txt(c,this.other.w.n+' advances to face you',W/2,140,'#ffc12e',12)}
-    else if(r){var ms=r.me.toUpperCase(),fs=r.foe.toUpperCase();txt(c,ms+'  vs  '+fs,W/2,94,'#fff',14);txt(c,r.w==='me'?ms+' WINS!':r.w==='foe'?fs+' WINS!':'CLASH!',W/2,114,r.w==='me'?LIME:r.w==='foe'?'#ff4438':'#ffc12e',18)}
+    else if(r){var ms=r.me.toUpperCase(),fs=r.foe.toUpperCase();c.fillStyle='rgba(7,18,29,.72)';c.fillRect(0,80,W,42);txt(c,ms+'  vs  '+fs,W/2,96,'#fff',13);txt(c,r.w==='me'?'YOU WIN THE EXCHANGE!':r.w==='foe'?fs+' BEATS '+ms+'!':'CLASH!',W/2,115,r.w==='me'?LIME:r.w==='foe'?'#ff4438':'#ffc12e',18)}
     if(this.flash&&this.ph==='done')txt(c,this.flash,W/2,110,this.flash==='CHAMPION!'?'#ffc12e':'#ff4438',28);
     if(this.ph==='pick'){txt(c,'HABIT: '+this.foe.n+' '+this.fh.h,W/2,40,'#ffc12e',11);txt(c,'PUNCH > KICK > BLOCK > PUNCH',W/2,186,'#ffffff99',10)}
     BTN.forEach(function(B){var on=this.ph==='pick';c.fillStyle=on?'#123049':'#0b1d2e';rr(c,B.x,196,88,34,9);c.fill();c.strokeStyle=on?LIME:'#2a4a66';c.lineWidth=2;rr(c,B.x,196,88,34,9);c.stroke();txt(c,B.n,B.x+44,219,on?'#fff':'#ffffff55',15)},this);
